@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Навчальні тренажери</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f5ff;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #2563eb, #7c3aed);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        header p {
+            font-size: 18px;
+            margin-bottom: 0;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 35px;
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 22px;
+            padding: 35px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #1e293b;
+            box-shadow: 0 5px 20px #00000010;
+            transition: 0.3s;
+            border-top: 6px solid;
+        }
+
+        a.card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px #00000020;
+        }
+
+        .icon {
+            font-size: 65px;
+        }
+
+        .card h3 {
+            font-size: 23px;
+            margin: 20px 0;
+        }
+
+        .math {
+            border-color: #3b82f6;
+        }
+
+        .informatics {
+            border-color: #10b981;
+        }
+
+        .english {
+            border-color: #f59e0b;
+        }
+
+        .ukrainian {
+            border-color: #ec4899;
+        }
+
+        .physics {
+            border-color: #8b5cf6;
+        }
+
+        .history {
+            border-color: #ef4444;
+        }
+
+        .status {
+            display: inline-block;
+            background: #eef2f7;
+            color: #64748b;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-size: 15px;
+        }
+
+        .active {
+            background: #2563eb;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 27px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>🎓 Навчальні тренажери</h1>
+        <p>Тренуйся, вдосконалюйся та досягай успіху!</p>
+    </header>
+
+    <main>
+
+        <h2>Обери предмет</h2>
+
+        <div class="subjects">
+
+            <!-- МАТЕМАТИКА -->
+            <a href="math/index.html" class="card math">
+                <div class="icon">🧮</div>
+                <h3>Математика</h3>
+                <span class="status active">Перейти</span>
+            </a>
+
+            <!-- ІНФОРМАТИКА -->
+            <div class="card informatics">
+                <div class="icon">💻</div>
+                <h3>Інформатика</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- АНГЛІЙСЬКА МОВА -->
+            <div class="card english">
+                <div class="icon">🇬🇧</div>
+                <h3>Англійська мова</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- УКРАЇНСЬКА МОВА -->
+            <div class="card ukrainian">
+                <div class="icon">🇺🇦</div>
+                <h3>Українська мова</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- ФІЗИКА -->
+            <div class="card physics">
+                <div class="icon">⚛️</div>
+                <h3>Фізика</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- ІСТОРІЯ -->
+            <div class="card history">
+                <div class="icon">🏛️</div>
+                <h3>Історія</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        © 2026 Навчальні тренажери
+    </footer>
+
+</body>
+</html>
