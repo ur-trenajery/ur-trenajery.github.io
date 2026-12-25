@@ -31,6 +31,8 @@ progress{width:100%;height:13px;accent-color:#2563eb;margin:10px 0 18px}
 #feedback{min-height:56px;margin-top:15px;border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:bold;padding:8px}
 #summary{margin:8px 0 20px;color:#425574;overflow-wrap:anywhere}
 ul{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid #e2e8f0}
+#delivery{padding:12px;border-radius:12px;margin-top:14px;text-align:center}
+button:disabled{opacity:.6;cursor:wait}
 #review{margin-top:20px;font-size:20px}
 [hidden]{display:none!important}
 @media(max-width:550px){header{padding:16px 8px}main{padding:14px 12px}section{margin-top:12px}body.running header,body.running nav{display:none}body.running section{margin:0}}
@@ -40,6 +42,11 @@ ul{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid #e2e8f0}
 <header><h1>Таблиця множення</h1></header>
 <main>
 <nav><a href="index.html" id="back">До тренажерів з математики</a></nav>
+<section id="check" hidden>
+<h2>Перевірка підключення</h2>
+<p>Кнопка додасть до таблиці один рядок «ТЕСТ-САЙТ» із 55 правильними відповідями та 5 помилками.</p>
+<button id="testSend">Надіслати тестовий запис</button>
+</section>
 <section id="intro">
 <h2>Тренування на 5 хвилин</h2>
 <p>Вводь відповідь і натискай Enter або «Перевірити».</p>
@@ -50,7 +57,7 @@ ul{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid #e2e8f0}
 <input id="group" maxlength="12" placeholder="Наприклад, 3-А">
 <button>Почати тренування</button>
 </form>
-<small>Поки що результати видно лише на цьому пристрої. Учитель їх не отримує.</small>
+<small>Після завершення вчитель отримає ім’я або код, клас і відповіді. Дочекайся підтвердження запису.</small>
 </section>
 <section id="game" hidden>
 <div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
@@ -73,6 +80,8 @@ ul{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid #e2e8f0}
 <div class="good">Правильно<b id="finalRight"></b></div>
 <div class="bad">Неправильно<b id="finalWrong"></b></div>
 </div>
+<p id="delivery" role="status" aria-live="polite"></p>
+<button id="retry" hidden>Повторити надсилання</button>
 <h2 id="review"></h2>
 <ul id="mistakes"></ul>
 <button id="again">Тренуватися ще раз</button>
@@ -186,9 +195,17 @@ function finish() {
     list.append(item);
   }
   byId('title').focus();
+  queueResult(byId('student').value.trim(), byId('group').value.trim(),
+    answers.map(({a,b,value}) => [a,b,value]));
 }
 
 byId('again').onclick = () => {
+  if (sending || (pending && !confirm('Запис не підтверджено. Почати заново без повторного надсилання?'))) return;
+  pending = null;
+  if (byId('again').textContent === 'До тренування') {
+    location.replace(location.pathname);
+    return;
+  }
   byId('setup').reset();
   byId('mistakes').replaceChildren();
   byId('summary').textContent = '';
@@ -201,6 +218,70 @@ byId('back').onclick = event => {
 };
 document.addEventListener('visibilitychange',tick);
 window.addEventListener('pageshow',tick);
+const endpoint = 'https://script.google.com/macros/s/AKfycbzpJG0-gibmMdB6LP4uTcZqbv5V5N4PAElNUTJLMM0loN_OftICSH5pBerZZaHsZfmy/exec';
+let pending = null;
+let sending = false;
+
+function queueResult(name, group, rows) {
+  pending = JSON.stringify({id: crypto.randomUUID(), name, group, answers: rows});
+  return sendResult();
+}
+
+async function sendResult() {
+  if (!pending || sending) return;
+  sending = true;
+  const status = byId('delivery');
+  status.className = '';
+  status.textContent = 'Надсилаємо результат… Залиш сторінку відкритою.';
+  byId('retry').hidden = true;
+  byId('again').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 40000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: pending,
+      credentials: 'omit',
+      redirect: 'follow',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    });
+    if (!response.ok || (await response.json()).ok !== true) throw Error('Запис не підтверджено');
+    pending = null;
+    status.textContent = '✓ Результат збережено в таблиці вчителя.';
+    status.className = 'good';
+  } catch {
+    status.textContent = 'Запис не підтверджено. Перевір з’єднання та повтори надсилання, не закриваючи сторінку.';
+    status.className = 'bad';
+    byId('retry').hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    sending = false;
+    byId('again').disabled = false;
+  }
+}
+
+byId('retry').onclick = sendResult;
+window.addEventListener('beforeunload', e => {
+  if (pending) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// Окремий тест з вигаданими даними. Звичайне тренування триває 300 секунд.
+if (new URLSearchParams(location.search).get('check') === '1') {
+  byId('intro').hidden = true;
+  byId('check').hidden = false;
+  byId('testSend').onclick = () => {
+    byId('check').hidden = true;
+    show('end');
+    byId('title').textContent = 'Перевірка підключення';
+    byId('summary').textContent = 'ТЕСТ-САЙТ · 3-А · 60 відповідей';
+    byId('finalRight').textContent = 55;
+    byId('finalWrong').textContent = 5;
+    byId('again').textContent = 'До тренування';
+    return queueResult('ТЕСТ-САЙТ','3-А',makePool().slice(0,60).map(([a,b],i) => [a,b,a*b-(i>=55?1:0)]));
+  };
+}
 </script>
 </body>
 </html>
