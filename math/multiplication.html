@@ -14,7 +14,7 @@ a{color:#1d4ed8;font-weight:bold;text-decoration:none}
 a:hover{text-decoration:underline}
 section{background:white;border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px 24px #243d8010;margin-top:18px}
 label{font-weight:bold;display:block;margin:15px 0 6px}
-input,select,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
+input,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
 button{cursor:pointer;background:#2158d4;color:white;font-weight:bold;border:0;margin-top:18px}
 button:hover{background:#1746b1}
 :focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
@@ -48,18 +48,6 @@ ul{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid #e2e8f0}
 <input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
 <label for="group">Клас (за бажанням)</label>
 <input id="group" maxlength="12" placeholder="Наприклад, 3-А">
-<label for="mode">Що тренуємо?</label>
-<select id="mode">
-<option value="0">Усі таблиці від 2 до 9</option>
-<option value="2">Множення на 2</option>
-<option value="3">Множення на 3</option>
-<option value="4">Множення на 4</option>
-<option value="5">Множення на 5</option>
-<option value="6">Множення на 6</option>
-<option value="7">Множення на 7</option>
-<option value="8">Множення на 8</option>
-<option value="9">Множення на 9</option>
-</select>
 <button>Почати тренування</button>
 </form>
 <small>Поки що результати видно лише на цьому пристрої. Учитель їх не отримує.</small>
@@ -94,7 +82,7 @@ ul{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid #e2e8f0}
 'use strict';
 const byId = id => document.getElementById(id);
 const duration = 300; // Тривалість у секундах
-let mode, deadline, timer, question, pool, answers, correct;
+let deadline, timer, question, pool, answers, correct;
 
 function show(id) {
   for (const page of ['intro','game','end']) byId(page).hidden = page !== id;
@@ -102,11 +90,11 @@ function show(id) {
 }
 
 // Кожну пару множників показуємо один раз за коло.
-function makePool(fixed) {
+function makePool() {
   const tasks = [];
   for (let a = 2; a <= 9; a++) {
     for (let b = 2; b <= 9; b++) {
-      if (!fixed || b === fixed) tasks.push([a,b]);
+      tasks.push([a,b]);
     }
   }
   for (let i = tasks.length - 1; i > 0; i--) {
@@ -118,7 +106,7 @@ function makePool(fixed) {
 
 function next() {
   if (!pool.length) {
-    pool = makePool(mode);
+    pool = makePool();
     if (question && String(pool.at(-1)) === String(question)) pool.reverse();
   }
   question = pool.pop();
@@ -143,8 +131,7 @@ function tick() {
 byId('setup').onsubmit = event => {
   event.preventDefault();
   if (timer != null || !byId('student').value.trim()) return;
-  mode = Number(byId('mode').value);
-  byId('topic').textContent = mode ? 'Множення на ' + mode : 'Усі таблиці';
+  byId('topic').textContent = 'Множення від 2 до 9';
   pool = [];
   answers = [];
   correct = 0;
