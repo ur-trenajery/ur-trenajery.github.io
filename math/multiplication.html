@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Таблиця множення | Математика</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5ff;color:#1e293b;font:17px/1.5 Arial,sans-serif}
+header{text-align:center;color:white;background:linear-gradient(120deg,#2563eb,#7c3aed);padding:28px 12px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,5vw,36px)}h2{font-size:24px}
+main{max-width:610px;margin:auto;padding:22px 16px}
+a{color:#1d4ed8;font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px 24px #243d8010;margin-top:18px}
+label{font-weight:bold;display:block;margin:15px 0 6px}
+input,select,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
+button{cursor:pointer;background:#2158d4;color:white;font-weight:bold;border:0;margin-top:18px}
+button:hover{background:#1746b1}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
+small{display:block;text-align:center;font-size:14px;color:#53647b;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.time{font-size:24px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+progress{width:100%;height:13px;accent-color:#2563eb;margin:10px 0 18px}
+.stats{display:flex;gap:10px;text-align:center}
+.stats div{flex:1;border-radius:14px;padding:12px 4px;font-size:15px}
+.stats b{display:block;font-size:26px}
+.good{color:#116341;background:#def9ec}.bad{color:#a32130;background:#ffebee}
+#task{font-size:clamp(38px,9vw,58px);text-align:center;margin:16px 0}
+#answer{text-align:center;font-size:24px}
+#feedback{min-height:56px;margin-top:15px;border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:bold;padding:8px}
+#summary{margin:8px 0 20px;color:#425574;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}li{padding:10px 0;border-bottom:1px solid #e2e8f0}
+#review{margin-top:20px;font-size:20px}
+[hidden]{display:none!important}
+@media(max-width:550px){header{padding:16px 8px}main{padding:14px 12px}section{margin-top:12px}body.running header,body.running nav{display:none}body.running section{margin:0}}
+</style>
+</head>
+<body>
+<header><h1>Таблиця множення</h1></header>
+<main>
+<nav><a href="index.html" id="back">До тренажерів з математики</a></nav>
+<section id="intro">
+<h2>Тренування на 5 хвилин</h2>
+<p>Вводь відповідь і натискай Enter або «Перевірити».</p>
+<form id="setup" autocomplete="off">
+<label for="student">Ім’я або код учня</label>
+<input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
+<label for="group">Клас (за бажанням)</label>
+<input id="group" maxlength="12" placeholder="Наприклад, 3-А">
+<label for="mode">Що тренуємо?</label>
+<select id="mode">
+<option value="0">Усі таблиці від 2 до 9</option>
+<option value="2">Множення на 2</option>
+<option value="3">Множення на 3</option>
+<option value="4">Множення на 4</option>
+<option value="5">Множення на 5</option>
+<option value="6">Множення на 6</option>
+<option value="7">Множення на 7</option>
+<option value="8">Множення на 8</option>
+<option value="9">Множення на 9</option>
+</select>
+<button>Почати тренування</button>
+</form>
+<small>Поки що результати видно лише на цьому пристрої. Учитель їх не отримує.</small>
+</section>
+<section id="game" hidden>
+<div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
+<progress id="bar" max="300" value="300" aria-label="Залишок часу"></progress>
+<div class="stats">
+<div class="good">Правильно<b id="right">0</b></div>
+<div class="bad">Неправильно<b id="wrong">0</b></div>
+</div>
+<form id="play" autocomplete="off">
+<label id="task" for="answer"></label>
+<input id="answer" inputmode="numeric" enterkeyhint="send" maxlength="3" pattern="[0-9]{1,3}" title="Введи число цифрами" placeholder="Відповідь" required>
+<button>Перевірити</button>
+</form>
+<p id="feedback" aria-live="polite"></p>
+</section>
+<section id="end" hidden>
+<h2 tabindex="-1" id="title">Час вийшов!</h2>
+<p id="summary"></p>
+<div class="stats">
+<div class="good">Правильно<b id="finalRight"></b></div>
+<div class="bad">Неправильно<b id="finalWrong"></b></div>
+</div>
+<h2 id="review"></h2>
+<ul id="mistakes"></ul>
+<button id="again">Тренуватися ще раз</button>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const duration = 300; // Тривалість у секундах
+let mode, deadline, timer, question, pool, answers, correct;
+
+function show(id) {
+  for (const page of ['intro','game','end']) byId(page).hidden = page !== id;
+  document.body.classList.toggle('running', id === 'game');
+}
+
+// Кожну пару множників показуємо один раз за коло.
+function makePool(fixed) {
+  const tasks = [];
+  for (let a = 2; a <= 9; a++) {
+    for (let b = 2; b <= 9; b++) {
+      if (!fixed || b === fixed) tasks.push([a,b]);
+    }
+  }
+  for (let i = tasks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tasks[i],tasks[j]] = [tasks[j],tasks[i]];
+  }
+  return tasks;
+}
+
+function next() {
+  if (!pool.length) {
+    pool = makePool(mode);
+    if (question && String(pool.at(-1)) === String(question)) pool.reverse();
+  }
+  question = pool.pop();
+  byId('task').textContent = question.join(' × ') + ' = ?';
+  byId('answer').value = '';
+  byId('answer').focus();
+}
+
+function updateCounts() {
+  byId('right').textContent = correct;
+  byId('wrong').textContent = answers.length - correct;
+}
+
+function tick() {
+  if (timer == null) return;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  byId('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+  byId('bar').value = left;
+  if (!left) finish();
+}
+
+byId('setup').onsubmit = event => {
+  event.preventDefault();
+  if (timer != null || !byId('student').value.trim()) return;
+  mode = Number(byId('mode').value);
+  byId('topic').textContent = mode ? 'Множення на ' + mode : 'Усі таблиці';
+  pool = [];
+  answers = [];
+  correct = 0;
+  question = null;
+  byId('feedback').textContent = '';
+  byId('feedback').className = '';
+  show('game');
+  updateCounts();
+  deadline = Date.now() + duration * 1000;
+  timer = setInterval(tick, 200);
+  tick();
+  next();
+};
+
+byId('play').onsubmit = event => {
+  event.preventDefault();
+  if (timer == null) return;
+  if (Date.now() >= deadline) return finish();
+  const raw = byId('answer').value;
+  if (!/^[0-9]{1,3}$/.test(raw)) return;
+  const [a,b] = question;
+  const value = Number(raw);
+  const expected = a * b;
+  const ok = value === expected;
+  answers.push({a,b,value,expected,ok});
+  if (ok) correct++;
+  updateCounts();
+  const message = byId('feedback');
+  message.className = ok ? 'good' : 'bad';
+  message.textContent = (ok ? '✓ Правильно! ' : '✗ Помилка. ') +
+    a + ' × ' + b + ' = ' + expected + (ok ? '' : ' (твоя відповідь — ' + value + ')');
+  next();
+};
+
+function finish() {
+  if (timer == null) return;
+  clearInterval(timer);
+  timer = null;
+  const mistakes = answers.filter(row => !row.ok);
+  show('end');
+  byId('summary').textContent = [byId('student').value.trim(), byId('group').value.trim(),
+    byId('topic').textContent, 'Усього відповідей — ' + answers.length].filter(Boolean).join(' · ');
+  byId('finalRight').textContent = correct;
+  byId('finalWrong').textContent = mistakes.length;
+  byId('review').textContent = !answers.length ? 'Спробуй ще раз!' :
+    mistakes.length ? 'Розбір помилок' : 'Усі відповіді правильні!';
+  const list = byId('mistakes');
+  list.replaceChildren();
+  for (const {a,b,value,expected} of mistakes) {
+    const item = document.createElement('li');
+    item.textContent = a + ' × ' + b + ' = ' + expected + ' (твоя відповідь — ' + value + ')';
+    list.append(item);
+  }
+  byId('title').focus();
+}
+
+byId('again').onclick = () => {
+  byId('setup').reset();
+  byId('mistakes').replaceChildren();
+  byId('summary').textContent = '';
+  answers = [];
+  show('intro');
+  byId('student').focus();
+};
+byId('back').onclick = event => {
+  if (timer != null && !confirm('Вийти з тренування? Поточні відповіді буде втрачено.')) event.preventDefault();
+};
+document.addEventListener('visibilitychange',tick);
+window.addEventListener('pageshow',tick);
+</script>
+</body>
+</html>
