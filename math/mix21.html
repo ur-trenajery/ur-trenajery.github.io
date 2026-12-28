@@ -57,7 +57,7 @@ button:disabled{opacity:.6;cursor:wait}
 <input id="group" maxlength="12" placeholder="Наприклад, 3-А">
 <button>Почати тренування</button>
 </form>
-<small>Після завершення вчитель отримає ім’я або код, клас і відповіді. Дочекайся підтвердження запису.</small>
+<small>Учитель бачить ім’я або код, клас, відповіді та кількість виходів зі сторінки. Перехід на іншу вкладку, згортання або блокування екрана може зарахуватися як вихід. Таймер не зупиняється.</small>
 </section>
 <section id="game" hidden>
 <div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
@@ -159,7 +159,11 @@ byId('setup').onsubmit = event => {
   show('game');
   updateCounts();
   deadline = Date.now() + duration * 1000;
+  attempt = {id:crypto.randomUUID(), name:byId('student').value.trim(),
+    group:byId('group').value.trim(), trainer:'mix21', exits:0};
+  away = false;
   timer = setInterval(tick, 200);
+  recordActivity('start');
   tick();
   next();
 };
@@ -211,6 +215,7 @@ function finish() {
 byId('again').onclick = () => {
   if (sending || (pending && !confirm('Запис не підтверджено. Почати заново без повторного надсилання?'))) return;
   pending = null;
+  attempt = null;
   if (byId('again').textContent === 'До тренування') {
     location.replace(location.pathname);
     return;
@@ -225,14 +230,38 @@ byId('again').onclick = () => {
 byId('back').onclick = event => {
   if (timer != null && !confirm('Вийти з тренування? Поточні відповіді буде втрачено.')) event.preventDefault();
 };
-document.addEventListener('visibilitychange',tick);
-window.addEventListener('pageshow',tick);
+let attempt = null;
+let away = false;
+function recordActivity(phase) {
+  const body = JSON.stringify({...attempt, phase});
+  // У разі закриття сторінки браузер може завершити доставку у фоні.
+  try {
+    if (phase === 'hide' && navigator.sendBeacon && navigator.sendBeacon(endpoint,body)) return;
+  } catch {}
+  fetch(endpoint,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+}
+function visibility(hidden) {
+  if (timer == null || !attempt) return;
+  if (Date.now() >= deadline) return finish();
+  if (hidden && !away) {
+    away = true;
+    attempt.exits++;
+    recordActivity('hide');
+  } else if (!hidden) {
+    away = false;
+    tick();
+  }
+}
+document.addEventListener('visibilitychange',()=>visibility(document.hidden));
+window.addEventListener('pagehide',()=>visibility(true));
+window.addEventListener('pageshow',()=>visibility(document.hidden));
 const endpoint = 'https://script.google.com/macros/s/AKfycbzpJG0-gibmMdB6LP4uTcZqbv5V5N4PAElNUTJLMM0loN_OftICSH5pBerZZaHsZfmy/exec';
 let pending = null;
 let sending = false;
 
 function queueResult(name, group, rows) {
-  pending = JSON.stringify({id: crypto.randomUUID(), name, group, trainer: "mix21", mixedAnswers: rows});
+  const info = attempt || {id:crypto.randomUUID(), exits:0};
+  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: "mix21", mixedAnswers: rows});
   return sendResult();
 }
 
