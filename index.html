@@ -1,112 +1,201 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Математика | Навчальні тренажери</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font:17px/1.45 Arial,sans-serif;background:#f0f5ff;color:#1e293b}
-header{text-align:center;color:white;padding:35px 20px;background:linear-gradient(120deg,#2563eb,#7c3aed)}
-h1{margin:0;font-size:clamp(28px,5vw,36px)}
-header p{font-size:18px;margin:10px 0 0}
-main{max-width:1050px;margin:auto;padding:30px 20px}
-a{color:#1d4ed8;text-decoration:none;font-weight:bold}
-a:focus-visible{outline:4px solid #9242dc;outline-offset:4px}
-h2{text-align:center;font-size:28px;margin:28px 0 35px}
-.trainers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:25px}
-.card{background:#fff;border-radius:22px;padding:28px 20px;text-align:center;color:inherit;font-weight:normal;box-shadow:0 5px 20px #00000010;border-top:6px solid var(--color);display:flex;align-items:center;flex-direction:column;transition:.2s}
-a.card:hover{transform:translateY(-5px);box-shadow:0 12px 25px #00000020}
-.icon{font-size:54px}
-h3{font-size:22px;margin:15px 0 7px}
-.card p{color:#51617a;font-size:16px;margin:0 0 20px;flex:1}
-span{display:inline-block;background:#eef2f7;color:#51617a;padding:10px 22px;border-radius:24px;font-size:16px}
-a.card span{background:var(--color);color:white;font-weight:bold}
-footer{text-align:center;color:#52647d;padding:30px}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Навчальні тренажери</title>
 
-.live{padding:0;overflow:hidden}
-.live a{display:flex;flex-direction:column;align-items:center;flex:1;padding:22px 16px 14px;color:inherit;font-weight:normal;width:100%}
-.live a:hover span{filter:brightness(.9)}
-.live a span{background:var(--color);color:white;font-weight:bold}
-.live a:focus-visible{outline-offset:-4px}
-.qr{font:inherit;font-weight:bold;display:flex;flex-direction:column;align-items:center;border:0;border-top:1px solid #dbe5f3;background:white;padding:10px;width:100%;cursor:pointer;color:#30466a;font-size:14px}
-.qr:hover{background:#f5f9ff}
-.qr img{width:130px;max-width:100%}
-dialog{border:0;border-radius:22px;max-width:min(94vw,650px);padding:20px;text-align:center;color:#1e293b}
-dialog::backdrop{background:#142044ba}
-dialog h2{margin:0;font-size:24px}
-dialog img{display:block;width:min(78vw,58vh,535px);margin:auto}
-dialog button{font:inherit;background:#2158d4;border:none;border-radius:12px;color:white;padding:10px 22px;cursor:pointer}
-.live a .frac{background:none;color:inherit;padding:0;border-radius:0;display:inline-grid;text-align:center;vertical-align:middle;font:600 1em/1.14 Georgia,serif}.live a .frac span{display:block;color:inherit;background:none;border-radius:0;padding:2px 7px;font-size:inherit}.frac span:first-child{border-bottom:2px solid currentColor}.fractionIcon{font-size:29px;font-weight:bold;min-height:78px}
-</style>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f5ff;
+            color: #1e293b;
+        }
+
+        header {
+            background: linear-gradient(120deg, #2563eb, #7c3aed);
+            color: white;
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 36px;
+        }
+
+        header p {
+            font-size: 18px;
+            margin-bottom: 0;
+        }
+
+        main {
+            max-width: 1050px;
+            margin: auto;
+            padding: 40px 20px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 30px;
+            margin-bottom: 35px;
+        }
+
+        .subjects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 22px;
+            padding: 35px 20px;
+            text-align: center;
+            text-decoration: none;
+            color: #1e293b;
+            box-shadow: 0 5px 20px #00000010;
+            transition: 0.3s;
+            border-top: 6px solid;
+        }
+
+        a.card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px #00000020;
+        }
+
+        .icon {
+            font-size: 65px;
+        }
+
+        .card h3 {
+            font-size: 23px;
+            margin: 20px 0;
+        }
+
+        .math {
+            border-color: #3b82f6;
+        }
+
+        .informatics {
+            border-color: #10b981;
+        }
+
+        .english {
+            border-color: #f59e0b;
+        }
+
+        .ukrainian {
+            border-color: #ec4899;
+        }
+
+        .physics {
+            border-color: #8b5cf6;
+        }
+
+        .history {
+            border-color: #ef4444;
+        }
+
+        .status {
+            display: inline-block;
+            background: #eef2f7;
+            color: #64748b;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-size: 15px;
+        }
+
+        .active {
+            background: #2563eb;
+            color: white;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            padding: 30px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 27px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<header><h1>🧮 Математика</h1><p>Тренуй свої математичні навички</p></header>
-<main>
-<a href="../index.html">Повернутися до предметів</a>
-<h2>Обери тренажер</h2>
-<div class="trainers">
-<article class="card live" style="--color:#2563eb"><a href="multiplication.html">
-<div class="icon" aria-hidden="true">✖️</div>
-<h3>Таблиця множення</h3><p>Множ числа від 2 до 9.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Таблиця множення"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#047857"><a href="division.html">
-<div class="icon" aria-hidden="true">➗</div>
-<h3>Таблиця ділення</h3><p>Діли без остачі на числа від 2 до 9.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Таблиця ділення"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#b45309"><a href="addsub100.html">
-<div class="icon" aria-hidden="true">➕ ➖</div>
-<h3>Додавання й віднімання</h3><p>Обчислюй у межах 100.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Додавання й віднімання"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#7e22ce"><a href="mix21.html">
-<div class="icon" aria-hidden="true">✖️ ➗</div>
-<h3>Множення й ділення</h3><p>Двоцифрове число на одноцифрове.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Множення й ділення"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#0e7490"><a href="compare.html">
-<div class="icon" aria-hidden="true" style="font-weight:bold;color:#0e7490">&lt; = &gt;</div>
-<h3>Порівняння чисел</h3><p>Від 10 до 1 мільярда.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Порівняння чисел"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#7140ce"><a href="unknown.html">
-<div class="icon" aria-hidden="true" style="font-weight:bold;font-size:36px;line-height:78px;color:#7140ce">□ + 27 = 63</div>
-<h3>Знайди невідоме число</h3><p>Чотири дії в межах 100.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Знайди невідоме число"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#be185d"><a href="order.html">
-<div class="icon" aria-hidden="true">🧠</div>
-<h3>Порядок дій і дужки</h3><p>Вирази на 2–3 дії з дужками й без них.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Порядок дій і дужки"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#a9430c"><a href="signs.html">
-<div class="icon" aria-hidden="true" style="font-weight:bold;font-size:40px;line-height:78px;color:#a9430c">+ − × ÷</div>
-<h3>Математичні знаки</h3><p>Знайди пропущений знак у рівності в межах 100.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Математичні знаки"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#6441bd"><a href="multisigns.html">
-<div class="icon" aria-hidden="true" style="font-weight:bold;font-size:32px;line-height:78px;color:#6441bd">8 □ 3 □ 4 = 20</div>
-<h3>Математичні знаки · 2–4 дії</h3><p>Встав різні знаки в межах 100.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Математичні знаки 2–4"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#2756bf"><a href="fractions.html">
-<div class="fractionIcon" aria-hidden="true" style="color:#2756bf"><span class="frac" role="math" aria-label="1 поділити на 2"><span>1</span><span>2</span></span> + <span class="frac" role="math" aria-label="1 поділити на 3"><span>1</span><span>3</span></span></div>
-<h3>Дії зі звичайними дробами</h3><p>Додавай, віднімай, множ і діли дроби.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Дії зі звичайними дробами"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#08766d"><a href="types.html">
-<div class="fractionIcon" aria-hidden="true" style="color:#08766d"><span class="frac" role="math" aria-label="3 поділити на 5"><span>3</span><span>5</span></span> · <span class="frac" role="math" aria-label="7 поділити на 5"><span>7</span><span>5</span></span></div>
-<h3>Правильні й неправильні дроби</h3><p>Порівняй чисельник і знаменник.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Правильні й неправильні дроби"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#8538af"><a href="reduce.html">
-<div class="fractionIcon" aria-hidden="true" style="color:#8538af"><span class="frac" role="math" aria-label="12 поділити на 18"><span>12</span><span>18</span></span> = <span class="frac" role="math" aria-label="2 поділити на 3"><span>2</span><span>3</span></span></div>
-<h3>Скорочення дробів</h3><p>Знайди нескоротний дріб.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Скорочення дробів"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-<article class="card live" style="--color:#096e83"><a href="units.html">
-<div class="icon" aria-hidden="true">📏</div>
-<h3>Перетворення одиниць вимірювання</h3><p>Довжина, маса, час і площа.<br>5 хвилин</p><span>Розпочати</span></a>
-<button class="qr" aria-label="Збільшити QR-код. Перетворення одиниць"><img alt="QR-код для переходу до тренажера" src="data:image/png;base64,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">Збільшити QR-код</button></article>
-</div>
-</main>
-<footer>© 2026 Навчальні тренажери</footer>
-<dialog id="large" aria-labelledby="label"><h2 id="label"></h2><img alt="QR-код тренажера"><form method="dialog"><button>Закрити</button></form></dialog>
-<script>
-const panel=document.getElementById('large');
-document.querySelectorAll('.qr').forEach(button=>button.onclick=()=>{
-  document.getElementById('label').textContent=button.closest('article').querySelector('h3').textContent;
-  panel.querySelector('img').src=button.querySelector('img').src;
-  panel.showModal();
-});
-</script></body></html>
+
+    <header>
+        <h1>🎓 Навчальні тренажери</h1>
+        <p>Тренуйся, вдосконалюйся та досягай успіху!</p>
+    </header>
+
+    <main>
+
+        <h2>Обери предмет</h2>
+
+        <div class="subjects">
+
+            <!-- МАТЕМАТИКА -->
+            <a href="math/index.html" class="card math">
+                <div class="icon">🧮</div>
+                <h3>Математика</h3>
+                <span class="status active">Перейти</span>
+            </a>
+
+            <!-- ІНФОРМАТИКА -->
+            <div class="card informatics">
+                <div class="icon">💻</div>
+                <h3>Інформатика</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- АНГЛІЙСЬКА МОВА -->
+            <div class="card english">
+                <div class="icon">🇬🇧</div>
+                <h3>Англійська мова</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- УКРАЇНСЬКА МОВА -->
+            <div class="card ukrainian">
+                <div class="icon">🇺🇦</div>
+                <h3>Українська мова</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- ФІЗИКА -->
+            <div class="card physics">
+                <div class="icon">⚛️</div>
+                <h3>Фізика</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+            <!-- ІСТОРІЯ -->
+            <div class="card history">
+                <div class="icon">🏛️</div>
+                <h3>Історія</h3>
+                <span class="status">Незабаром</span>
+            </div>
+
+        </div>
+
+    </main>
+
+    <footer>
+        © 2026 Навчальні тренажери
+    </footer>
+
+</body>
+</html>
