@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Скорочення дробів | Математика</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5ff;color:#1e293b;font:17px/1.5 Arial,sans-serif}
+header{text-align:center;color:white;background:linear-gradient(120deg,#2563eb,#7c3aed);padding:28px 12px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:24px}
+main{max-width:610px;margin:auto;padding:22px 16px}
+a{color:#1d4ed8;font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px 24px #243d8010;margin-top:18px}
+label{font-weight:bold;display:block;margin:15px 0 6px}
+input,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
+button{cursor:pointer;background:#2158d4;color:white;font-weight:bold;border:0;margin-top:18px}
+button:hover{background:#1746b1}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
+small{display:block;text-align:center;font-size:14px;color:#53647b;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.time{font-size:24px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+progress{width:100%;height:13px;accent-color:#2563eb;margin:10px 0 18px}
+.stats{display:flex;gap:10px;text-align:center}
+.stats div{flex:1;border-radius:14px;padding:12px 4px;font-size:15px}
+.stats b{display:block;font-size:26px}
+.good{color:#116341;background:#def9ec}.bad{color:#a32130;background:#ffebee}
+#task{font-size:clamp(18px,4.65vw,36px);text-align:center;margin:16px 0}
+#answer{text-align:center;font-size:24px}
+#feedback{min-height:56px;margin-top:15px;border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:bold;padding:8px}
+#summary{margin:8px 0 20px;color:#425574;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}li{white-space:pre-line;line-height:1.75;padding:10px 0;border-bottom:1px solid #e2e8f0}
+#delivery{padding:12px;border-radius:12px;margin-top:14px;text-align:center}
+button:disabled{opacity:.6;cursor:wait}
+#review{margin-top:20px;font-size:20px}
+[hidden]{display:none!important}
+@media(max-width:550px){header{padding:16px 8px}main{padding:14px 12px}section{margin-top:12px}body.running header,body.running nav{display:none}body.running section{margin:0}}
+
+.hint{margin-top:15px;background:#f1efff;color:#423a85;padding:14px;border-radius:13px}
+ .frac{display:inline-grid;vertical-align:middle;text-align:center;font:600 1em/1.15 Georgia,serif}
+.frac span{padding:3px .18em}
+.frac span:first-child{border-bottom:.075em solid currentColor}
+.demo{text-align:center;font-size:22px;margin:14px 0;color:#423a85}
+.demo .frac{font-size:1.18em;margin:4px}
+.calc{display:flex;justify-content:center;align-items:center;gap:clamp(6px,2vw,16px);font-size:clamp(25px,7.2vw,43px);font-weight:bold;margin:20px 0 12px;white-space:nowrap}
+#example{font-variant-numeric:tabular-nums}
+.fields{display:grid;gap:7px;width:clamp(72px,20vw,105px)}
+.fields input{font:600 clamp(20px,5vw,29px)/1.2 Arial;padding:8px 2px;text-align:center;border:2px solid #a8b9e6;background:#f4f7ff;color:#2147aa;min-width:0}
+.line{height:3px;background:#142743;border-radius:4px}
+.tip{font-size:15px;color:#45556c;text-align:center}
+.choices{display:flex;gap:10px}
+.choices button{padding:15px 4px;font-size:clamp(14px,3.6vw,18px);margin:0}
+#improper{background:#6742b4}
+#feedback .frac,li .frac{margin:5px 0;font-size:1.13em}
+li{white-space:normal}li strong{font-size:20px}
+@media(max-width:360px){.choices{flex-direction:column}.calc{font-size:23px}section{padding:13px}}
+</style>
+</head>
+<body>
+<header><h1>Скорочення дробів</h1></header>
+<main>
+<nav><a href="index.html" id="back">До тренажерів з математики</a></nav>
+<section id="check" hidden>
+<h2>Перевірка підключення</h2>
+<p>Кнопка додасть до таблиці один рядок «ТЕСТ-СКОРОЧЕННЯ» із 55 правильними відповідями та 5 помилками.</p>
+<button id="testSend">Надіслати тестовий запис</button>
+</section>
+<section id="intro">
+<h2>Тренування на 5 хвилин</h2>
+<p>Поділи чисельник і знаменник на їхній найбільший спільний дільник. Запиши нескоротний дріб.</p><div class="demo"><span class="frac" role="math" aria-label="12 поділити на 18"><span>12</span><span>18</span></span> = <span class="frac" role="math" aria-label="2 поділити на 3"><span>2</span><span>3</span></span></div><form id="setup" autocomplete="off">
+<label for="student">Ім’я або код учня</label>
+<input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
+<label for="group">Клас (за бажанням)</label>
+<input id="group" maxlength="12" placeholder="Наприклад, 3-А">
+<button>Почати тренування</button>
+</form>
+<small>Учитель бачить ім’я або код, клас, відповіді та кількість виходів зі сторінки. Перехід на іншу вкладку, згортання або блокування екрана може зарахуватися як вихід. Таймер не зупиняється.</small>
+</section>
+<section id="game" hidden>
+<div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
+<progress id="bar" max="300" value="300" aria-label="Залишок часу"></progress>
+<div class="stats">
+<div class="good">Правильно<b id="right">0</b></div>
+<div class="bad">Неправильно<b id="wrong">0</b></div>
+</div>
+<form id="play" autocomplete="off">
+<div class="calc"><span id="example" aria-live="polite"></span><span>=</span>
+<div class="fields">
+<input id="num" aria-label="Чисельник" inputmode="numeric" enterkeyhint="next" required maxlength="4" pattern="[0-9]{1,4}" placeholder="?">
+<div class="line"></div>
+<input id="den" aria-label="Знаменник" inputmode="numeric" enterkeyhint="send" required maxlength="4" pattern="[0-9]{1,4}" placeholder="?">
+</div></div><p class="tip">Угорі — чисельник, унизу — знаменник.<br>Для цілого числа впиши внизу 1.</p>
+<button>Перевірити</button></form><p id="feedback" aria-live="polite"></p>
+</section>
+<section id="end" hidden>
+<h2 tabindex="-1" id="title">Час вийшов!</h2>
+<p id="summary"></p>
+<div class="stats">
+<div class="good">Правильно<b id="finalRight"></b></div>
+<div class="bad">Неправильно<b id="finalWrong"></b></div>
+</div>
+<p id="delivery" role="status" aria-live="polite"></p>
+<button id="retry" hidden>Повторити надсилання</button>
+<h2 id="review"></h2>
+<ul id="mistakes"></ul>
+<button id="again">Тренуватися ще раз</button>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const duration = 300; // Тривалість у секундах
+let deadline, timer, question, pool, answers, correct;
+
+function show(id) {
+  for (const page of ['intro','game','end']) byId(page).hidden = page !== id;
+  document.body.classList.toggle('running', id === 'game');
+}
+
+const mode='reduce';
+const bank=[
+[24,45],[4,44],[30,54],[6,48],[15,70],[8,12],[9,63],[9,27],[26,39],[33,88],[33,77],[63,98],[18,54],[77,99],[24,66],[66,77],
+[32,52],[25,45],[10,45],[14,56],[42,98],[13,39],[63,77],[24,78],[20,36],[36,52],[18,45],[2,6],[9,54],[6,26],[24,54],[30,78],
+[8,18],[45,65],[56,96],[6,42],[56,63],[56,98],[57,76],[3,36],[14,22],[18,36],[14,16],[5,65],[36,78],[22,55],[9,18],[22,24],
+[12,78],[55,66],[14,30],[22,30],[88,96],[2,8],[36,84],[24,52],[77,88],[6,28],[32,44],[18,48],[3,39],[42,91],[55,77],[45,63],
+[45,70],[35,77],[63,81],[6,45],[14,49],[48,64],[32,36],[6,90],[8,52],[12,21],[24,88],[18,66],[32,88],[28,42],[21,39],[21,35],
+[11,77],[49,91],[10,65],[6,72],[15,33],[20,55],[9,90],[4,24],[40,75],[12,45],[18,24],[6,9],[50,55],[56,80],[2,30],[40,56],
+[8,72],[3,15],[56,72],[8,88],[12,20],[6,78],[18,78],[42,72],[5,55],[13,65],[16,22],[63,99],[5,20],[35,63],[25,35],[63,91],
+[16,30],[28,91],[88,99],[45,60],[5,25],[21,28],[90,99],[20,22],[42,70],[78,91],[36,44],[24,56],[12,39],[6,33],[36,40],[4,26],
+[36,66],[13,91],[4,40],[9,15],[36,99],[2,16],[6,15],[9,33],[7,35],[39,91],[3,21],[45,99],[55,60],[35,55],[30,65],[8,26],
+[30,45],[12,22],[20,30],[40,50],[20,65],[28,98],[64,88],[19,76],[4,32],[11,33],[24,44],[18,60],[27,42],[70,90],[18,63],[35,75],
+[56,88],[33,45],[35,84],[20,56],[30,100],[10,60],[10,14],[56,70],[30,40],[40,64],[20,44],[15,75],[72,84],[48,60],[28,63],[26,91],
+[10,50],[19,38],[8,80],[2,22],[42,90],[51,85],[27,72],[6,39],[75,90],[24,26],[12,66],[15,25],[49,63],[3,42],[7,28],[39,52],
+[8,16],[2,10],[20,26],[16,48],[13,52],[42,48],[70,98],[28,48],[22,77],[28,60],[7,49],[3,18],[36,39],[6,21],[7,63],[18,39],
+[49,70],[60,80],[32,80],[38,95],[10,25],[12,84],[39,65],[52,91],[4,28],[21,30],[26,65],[20,28],[44,52],[51,68],[10,16],[32,40],
+[40,96],[54,63],[36,96],[68,85],[2,18],[44,48],[30,39],[77,84],[44,56],[90,100],[21,24],[18,28],[18,42],[27,39],[4,10],[84,96],
+[14,21],[36,56],[14,26],[54,66],[54,78],[24,33],[33,55],[11,22],[4,36],[6,16],[16,60],[27,30],[60,75],[44,99],[36,54],[11,44],
+[8,22],[6,36],[18,33],[12,30],[21,98],[24,39],[27,99],[9,12],[18,30],[48,66],[24,30],[44,60],[25,30],[50,60],[18,21],[6,14],
+[6,30],[35,45],[24,36],[12,96],[40,55],[6,66],[10,15],[16,72],[12,18],[70,91],[15,24],[4,30],[45,55],[40,44],[17,68],[8,28],
+[36,63],[7,42],[24,32],[42,60],[70,80],[45,75],[4,60],[40,70],[48,78],[2,26],[18,81],[24,40],[22,26],[7,56],[18,72],[81,99],
+[21,27],[45,81],[63,70],[6,60],[18,90],[72,81],[21,77],[36,81],[60,66],[16,88],[12,56],[12,28],[60,78],[10,28],[35,56],[15,45],
+[35,50],[7,98],[40,72],[45,50],[15,40],[3,6],[24,64],[8,40],[12,44],[6,22],[33,42],[10,22],[12,15],[35,91],[6,12],[84,98],
+[10,100],[12,52],[10,90],[20,90],[28,49],[10,75],[20,25],[15,42],[15,50],[48,84],[49,56],[30,55],[6,10],[48,56],[76,95],[40,52],
+[16,52],[25,40],[30,35],[65,78],[8,56],[55,70],[15,65],[5,10],[21,7],[85,34],[48,16],[91,56],[36,20],[30,20],[44,12],[55,20],
+[98,56],[72,18],[36,28],[33,27],[80,20],[22,4],[52,28],[66,42],[10,2],[56,35],[30,14],[75,45],[16,2],[100,90],[54,12],[45,10],
+[27,3],[42,3],[70,63],[63,18],[99,90],[24,4],[90,40],[90,63],[60,20],[90,81],[80,60],[22,8],[22,11],[15,12],[96,36],[88,24],
+[72,27],[26,16],[99,63],[81,9],[78,48],[20,5],[24,12],[91,84],[90,72],[16,12],[28,7],[28,18],[78,6],[78,18],[30,22],[48,30],
+[78,72],[14,4],[84,72],[51,17],[40,24],[42,7],[10,5],[60,36],[49,14],[28,2],[70,25],[24,22],[40,20],[77,42],[64,8],[88,56],
+[75,10],[45,3],[68,17],[18,3],[65,55],[30,10],[39,27],[32,4],[88,80],[66,48],[56,12],[42,14],[15,9],[12,10],[70,7],[36,33],
+[90,24],[56,4],[99,11],[99,77],[60,24],[72,32],[66,18],[36,8],[60,4],[60,40],[60,28],[90,6],[70,5],[12,9],[44,28],[77,49],
+[24,8],[56,14],[50,5],[91,52],[48,6],[65,5],[65,10],[70,21],[65,60],[36,32],[90,66],[96,16],[20,18],[70,42],[96,88],[52,16]
+];
+function gcd_(a,b){while(b){const r=a%b;a=b;b=r}return a}
+function fractionKey_(mode,a,b,c,d,op){
+  if(mode==='types')return [Number(a>=b),1];
+  let x=a,y=b;
+  if(mode==='fractions'){
+    x=[a*d+b*c,a*d-b*c,a*c,a*d][op];
+    y=[b*d,b*d,b*d,b*c][op];
+  }
+  const g=gcd_(x,y);
+  return [x/g,y/g];
+}
+const ops=['+','−','×','÷'], kinds=['Правильний','Неправильний'];
+function frac(a,b){
+  return '<span class="frac" role="math" aria-label="'+a+' поділити на '+b+'"><span>'+a+'</span><span>'+b+'</span></span>';
+}
+function expression(i){
+  const [a,b,c,d,op]=bank[i];
+  return frac(a,b)+(mode==='fractions'?' '+ops[op]+' '+frac(c,d):'');
+}
+function answer(i){
+  const [a,b,c,d,op]=bank[i];
+  return fractionKey_(mode,a,b,c,d,op);
+}
+function renderAnswer(n,d){return mode==='types'?kinds[n]:frac(n,d)}
+function explain(i){
+  const [a,b,c,d,op]=bank[i], [n,m]=answer(i);
+  if(mode==='types')return a+(a<b?' < ':a===b?' = ':' > ')+b+'. '+(a<b?'Чисельник менший за знаменник.':'Чисельник дорівнює знаменнику або більший за нього.');
+  if(mode==='reduce'){
+    const g=gcd_(a,b);
+    return 'Ділимо обидва числа на '+g+'.<br>'+frac(a+' ÷ '+g,b+' ÷ '+g)+' = '+frac(n,m);
+  }
+  let line='', p, q;
+  if(op<2){
+    q=b*d/gcd_(b,d);
+    const x=a*(q/b),y=c*(q/d);
+    p=op===0?x+y:x-y;
+    line='Спільний знаменник — '+q+'.<br>'+frac(x,q)+' '+ops[op]+' '+frac(y,q);
+  }else{
+    const x=op===2?c:d, y=op===2?d:c;
+    p=a*x;q=b*y;
+    line=(op===3?'Множимо на обернений дріб.<br>':'')+frac(a,b)+' × '+frac(x,y);
+  }
+  return line+' = '+frac(p,q)+(q===m?'':' = '+frac(n,m));
+}
+function shuffle(arr){
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}
+  return arr;
+}
+function makePool(){
+  const count=mode==='fractions'?4:mode==='types'?2:1;
+  const groups=Array.from({length:count},()=>[]);
+  bank.forEach(([a,b,c,d,op],i)=>groups[mode==='fractions'?op:mode==='types'?Number(a>=b):0].push(i));
+  groups.forEach(shuffle);
+  const tasks=[];
+  while(groups[0].length)tasks.push(...shuffle(groups.map(g=>g.pop())));
+  return tasks;
+}
+function next(){
+  if(!pool.length){
+    pool=makePool();
+    if(pool.at(-1)===question)pool.reverse();
+  }
+  question=pool.pop();
+  byId('example').innerHTML=expression(question);
+  if(mode!=='types'){
+    byId('num').value='';byId('den').value='';byId('num').focus();
+  }
+}
+function choose(n,d){
+  if(timer==null)return;
+  if(Date.now()>=deadline)return finish();
+  const i=question, [x,y]=answer(i);
+  const ok=mode==='fractions'?n*y===x*d:n===x && d===y;
+  answers.push({i,n,d,ok});
+  if(ok)correct++;
+  updateCounts();
+  const msg=byId('feedback');
+  msg.className=ok?'good':'bad';
+  const partial=mode==='reduce'&&!ok&&n*y===x*d;
+  msg.innerHTML='<div>'+(ok?'✓ Правильно! ':partial?'Ще можна скоротити. ':'✗ Помилка. ')+expression(i)+(mode==='types'?' — ':' = ')+renderAnswer(x,y)+'</div>';
+  next();
+}
+if(mode==='types'){
+  byId('proper').onclick=()=>choose(0,1);
+  byId('improper').onclick=()=>choose(1,1);
+}else{
+  byId('num').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();byId('den').focus()}};
+  byId('play').onsubmit=e=>{
+    e.preventDefault();
+    const n=byId('num').value,d=byId('den').value;
+    if(!/^\d{1,4}$/.test(n)||!/^\d{1,4}$/.test(d)||Number(d)===0){
+      byId('feedback').textContent='Введи обидва числа. Знаменник має бути більшим за нуль.';
+      byId('feedback').className='bad';
+      return;
+    }
+    choose(Number(n),Number(d));
+  };
+}
+function updateCounts() {
+  byId('right').textContent = correct;
+  byId('wrong').textContent = answers.length - correct;
+}
+
+function tick() {
+  if (timer == null) return;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  byId('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+  byId('bar').value = left;
+  if (!left) finish();
+}
+
+byId('setup').onsubmit = event => {
+  event.preventDefault();
+  if (timer != null || !byId('student').value.trim()) return;
+  byId('topic').textContent = 'Скороти дріб';
+  pool = [];
+  answers = [];
+  correct = 0;
+  question = null;
+  byId('feedback').textContent = '';
+  byId('feedback').className = '';
+  show('game');
+  updateCounts();
+  deadline = Date.now() + duration * 1000;
+  attempt = {id:crypto.randomUUID(), name:byId('student').value.trim(),
+    group:byId('group').value.trim(), trainer:mode, exits:0};
+  away = false;
+  timer = setInterval(tick, 200);
+  recordActivity('start');
+  tick();
+  next();
+};
+
+function finish() {
+  if (timer == null) return;
+  clearInterval(timer);
+  timer = null;
+  const mistakes = answers.filter(row => !row.ok);
+  show('end');
+  byId('summary').textContent = [byId('student').value.trim(), byId('group').value.trim(),
+    byId('topic').textContent, 'Усього відповідей — ' + answers.length].filter(Boolean).join(' · ');
+  byId('finalRight').textContent = correct;
+  byId('finalWrong').textContent = mistakes.length;
+  byId('review').textContent = !answers.length ? 'Спробуй ще раз!' :
+    mistakes.length ? 'Розбір помилок' : 'Усі відповіді правильні!';
+  const list = byId('mistakes');
+  list.replaceChildren();
+  for (const {i,n,d} of mistakes){
+    const item=document.createElement('li');
+    item.innerHTML='<strong>'+expression(i)+(mode==='types'?' — ':' = ')+renderAnswer(...answer(i))+'</strong><br>Твоя відповідь — '+renderAnswer(n,d)+'<br>'+explain(i);
+    list.append(item);
+  }
+  byId('title').focus();
+  queueResult(byId('student').value.trim(), byId('group').value.trim(),
+    answers.map(({i,n,d}) => [i,n,d]));
+}
+
+byId('again').onclick = () => {
+  if (sending || (pending && !confirm('Запис не підтверджено. Почати заново без повторного надсилання?'))) return;
+  pending = null;
+  attempt = null;
+  if (byId('again').textContent === 'До тренування') {
+    location.replace(location.pathname);
+    return;
+  }
+  byId('setup').reset();
+  byId('mistakes').replaceChildren();
+  byId('summary').textContent = '';
+  answers = [];
+  show('intro');
+  byId('student').focus();
+};
+byId('back').onclick = event => {
+  if (timer != null && !confirm('Вийти з тренування? Поточні відповіді буде втрачено.')) event.preventDefault();
+};
+let attempt = null;
+let away = false;
+function recordActivity(phase) {
+  const body = JSON.stringify({...attempt, phase});
+  // У разі закриття сторінки браузер може завершити доставку у фоні.
+  try {
+    if (phase === 'hide' && navigator.sendBeacon && navigator.sendBeacon(endpoint,body)) return;
+  } catch {}
+  fetch(endpoint,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+}
+function visibility(hidden) {
+  if (timer == null || !attempt) return;
+  if (Date.now() >= deadline) return finish();
+  if (hidden && !away) {
+    away = true;
+    attempt.exits++;
+    recordActivity('hide');
+  } else if (!hidden) {
+    away = false;
+    tick();
+  }
+}
+document.addEventListener('visibilitychange',()=>visibility(document.hidden));
+window.addEventListener('pagehide',()=>visibility(true));
+window.addEventListener('pageshow',()=>visibility(document.hidden));
+const endpoint = 'https://script.google.com/macros/s/AKfycbzpJG0-gibmMdB6LP4uTcZqbv5V5N4PAElNUTJLMM0loN_OftICSH5pBerZZaHsZfmy/exec';
+let pending = null;
+let sending = false;
+
+function queueResult(name, group, rows) {
+  const info = attempt || {id:crypto.randomUUID(), exits:0};
+  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: mode, fractionAnswers: rows});
+  return sendResult();
+}
+
+async function sendResult() {
+  if (!pending || sending) return;
+  sending = true;
+  const status = byId('delivery');
+  status.className = '';
+  status.textContent = 'Надсилаємо результат… Залиш сторінку відкритою.';
+  byId('retry').hidden = true;
+  byId('again').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 40000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: pending,
+      credentials: 'omit',
+      redirect: 'follow',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    });
+    if (!response.ok || (await response.json()).ok !== true) throw Error('Запис не підтверджено');
+    pending = null;
+    status.textContent = '✓ Результат збережено в таблиці вчителя.';
+    status.className = 'good';
+  } catch {
+    status.textContent = 'Запис не підтверджено. Перевір з’єднання та повтори надсилання, не закриваючи сторінку.';
+    status.className = 'bad';
+    byId('retry').hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    sending = false;
+    byId('again').disabled = false;
+  }
+}
+
+byId('retry').onclick = sendResult;
+window.addEventListener('beforeunload', e => {
+  if (pending) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// Окремий тест з вигаданими даними. Звичайне тренування триває 300 секунд.
+if (new URLSearchParams(location.search).get('check') === '1') {
+  byId('intro').hidden = true;
+  byId('check').hidden = false;
+  byId('testSend').onclick = () => {
+    byId('check').hidden = true;
+    show('end');
+    byId('title').textContent = 'Перевірка підключення';
+    byId('summary').textContent = 'ТЕСТ-СКОРОЧЕННЯ · 3-А · 60 відповідей';
+    byId('finalRight').textContent = 55;
+    byId('finalWrong').textContent = 5;
+    byId('again').textContent = 'До тренування';
+    return queueResult('ТЕСТ-СКОРОЧЕННЯ','3-А',makePool().slice(0,60).map((i,j)=>{
+      let [n,d]=answer(i);
+      if(j>=55)n=mode==='types'?1-n:n+1;
+      return [i,n,d];
+    }));
+  };
+}
+</script></body></html>
