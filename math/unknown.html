@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Знайди невідоме число | Математика</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5ff;color:#1e293b;font:17px/1.5 Arial,sans-serif}
+header{text-align:center;color:white;background:linear-gradient(120deg,#2563eb,#7c3aed);padding:28px 12px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:24px}
+main{max-width:610px;margin:auto;padding:22px 16px}
+a{color:#1d4ed8;font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px 24px #243d8010;margin-top:18px}
+label{font-weight:bold;display:block;margin:15px 0 6px}
+input,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
+button{cursor:pointer;background:#2158d4;color:white;font-weight:bold;border:0;margin-top:18px}
+button:hover{background:#1746b1}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
+small{display:block;text-align:center;font-size:14px;color:#53647b;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.time{font-size:24px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+progress{width:100%;height:13px;accent-color:#2563eb;margin:10px 0 18px}
+.stats{display:flex;gap:10px;text-align:center}
+.stats div{flex:1;border-radius:14px;padding:12px 4px;font-size:15px}
+.stats b{display:block;font-size:26px}
+.good{color:#116341;background:#def9ec}.bad{color:#a32130;background:#ffebee}
+#task{font-size:clamp(18px,4.65vw,36px);text-align:center;margin:16px 0}
+#answer{text-align:center;font-size:24px}
+#feedback{min-height:56px;margin-top:15px;border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:bold;padding:8px}
+#summary{margin:8px 0 20px;color:#425574;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}li{white-space:pre-line;line-height:1.75;padding:10px 0;border-bottom:1px solid #e2e8f0}
+#delivery{padding:12px;border-radius:12px;margin-top:14px;text-align:center}
+button:disabled{opacity:.6;cursor:wait}
+#review{margin-top:20px;font-size:20px}
+[hidden]{display:none!important}
+@media(max-width:550px){header{padding:16px 8px}main{padding:14px 12px}section{margin-top:12px}body.running header,body.running nav{display:none}body.running section{margin:0}}
+.hint{padding:12px 16px;border-radius:12px;background:#f2efff;color:#4c359e;margin-top:14px}
+#task{font-size:clamp(24px,7vw,43px);font-weight:bold;white-space:nowrap}
+#task span{display:inline-block;background:#eee9ff;border:2px dashed #7546c7;border-radius:12px;color:#6232b5;min-width:1.4em}
+#feedback{font-size:16px}
+</style>
+</head>
+<body>
+<header><h1>Знайди невідоме число</h1></header>
+<main>
+<nav><a href="index.html" id="back">До тренажерів з математики</a></nav>
+<section id="check" hidden>
+<h2>Перевірка підключення</h2>
+<p>Кнопка додасть до таблиці один рядок «ТЕСТ-ЧИСЛО» із 55 правильними відповідями та 5 помилками.</p>
+<button id="testSend">Надіслати тестовий запис</button>
+</section>
+<section id="intro">
+<h2>Тренування на 5 хвилин</h2>
+<p>Яке число потрібно поставити замість □? Введи відповідь і натисни Enter або «Перевірити».</p>
+<p class="hint">Наприклад, 72 ÷ □ = 8. Щоб знайти дільник, поділи 72 на 8. Відповідь — 9.</p>
+<form id="setup" autocomplete="off">
+<label for="student">Ім’я або код учня</label>
+<input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
+<label for="group">Клас (за бажанням)</label>
+<input id="group" maxlength="12" placeholder="Наприклад, 3-А">
+<button>Почати тренування</button>
+</form>
+<small>Учитель бачить ім’я або код, клас, відповіді та кількість виходів зі сторінки. Перехід на іншу вкладку, згортання або блокування екрана може зарахуватися як вихід. Таймер не зупиняється.</small>
+</section>
+<section id="game" hidden>
+<div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
+<progress id="bar" max="300" value="300" aria-label="Залишок часу"></progress>
+<div class="stats">
+<div class="good">Правильно<b id="right">0</b></div>
+<div class="bad">Неправильно<b id="wrong">0</b></div>
+</div>
+<form id="play" autocomplete="off">
+<label id="task" for="answer"></label>
+<input id="answer" inputmode="numeric" enterkeyhint="send" maxlength="3" pattern="[0-9]{1,3}" title="Введи число цифрами" placeholder="Відповідь" required>
+<button>Перевірити</button>
+</form>
+<p id="feedback" aria-live="polite"></p>
+</section>
+<section id="end" hidden>
+<h2 tabindex="-1" id="title">Час вийшов!</h2>
+<p id="summary"></p>
+<div class="stats">
+<div class="good">Правильно<b id="finalRight"></b></div>
+<div class="bad">Неправильно<b id="finalWrong"></b></div>
+</div>
+<p id="delivery" role="status" aria-live="polite"></p>
+<button id="retry" hidden>Повторити надсилання</button>
+<h2 id="review"></h2>
+<ul id="mistakes"></ul>
+<button id="again">Тренуватися ще раз</button>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const duration = 300; // Тривалість у секундах
+let deadline, timer, question, pool, answers, correct;
+
+function show(id) {
+  for (const page of ['intro','game','end']) byId(page).hidden = page !== id;
+  document.body.classList.toggle('running', id === 'game');
+}
+
+// Вісім типів рівностей. code зберігає відоме число та результат.
+function missing_(type,code) {
+  const n=Math.floor(code/101), r=code%101;
+  if(type<0 || type>7 || n<1 || n>100 || r<1 || r>100) throw Error('Рівність');
+  const op=['+','+','−','−','×','×','÷','÷'][type];
+  const value=[r-n,r-n,r+n,n-r,r/n,r/n,r*n,n/r][type];
+  if(!Number.isInteger(value)||value<1||value>100) throw Error('Невідоме');
+  const text=(type%2===0 ? '□ '+op+' '+n : n+' '+op+' □')+' = '+r;
+  const reverse=[r+' − '+n,r+' − '+n,r+' + '+n,n+' − '+r,r+' ÷ '+n,r+' ÷ '+n,r+' × '+n,n+' ÷ '+r][type];
+  return {text,value,reverse};
+}
+function solve(a,b){return missing_(a,b).value}
+function complete(a,b){const task=missing_(a,b);return task.text.replace('□',String(task.value))}
+function shuffle(items) {
+  for (let i=items.length-1; i>0; i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+function makePool(){
+  const groups=Array.from({length:8},()=>[]);
+  for(let x=2;x<=98;x++) for(let y=2;y<=98;y++){
+    const sum=x+y, p=x*y;
+    if(sum<=100){
+      groups[0].push(y*101+sum);groups[1].push(x*101+sum);
+      groups[2].push(y*101+x);groups[3].push(sum*101+x);
+    }
+    if(p<=100){
+      groups[4].push(y*101+p);groups[5].push(x*101+p);
+      groups[6].push(y*101+x);groups[7].push(p*101+x);
+    }
+  }
+  groups.forEach(shuffle);
+  const tasks=[];
+  for(let k=0;k<150;k++){
+    const first=[0,2,4,6].map(t=>t+Math.floor(2*Math.random()));
+    for(const types of [first,first.map(t=>t^1)]){
+      for(const t of shuffle(types)) tasks.push([t,groups[t][k]]);
+    }
+  }
+  return tasks;
+}
+
+function next() {
+  if (!pool.length) {
+    pool = makePool();
+    
+  }
+  question = pool.pop();
+  const eq=missing_(...question).text;
+  byId('task').innerHTML=eq.replace('□','<span>?</span>');
+  byId('answer').setAttribute('aria-label',eq.replace('□','невідоме число'));
+  byId('answer').value = '';
+  byId('answer').focus();
+}
+
+function updateCounts() {
+  byId('right').textContent = correct;
+  byId('wrong').textContent = answers.length - correct;
+}
+
+function tick() {
+  if (timer == null) return;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  byId('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+  byId('bar').value = left;
+  if (!left) finish();
+}
+
+byId('setup').onsubmit = event => {
+  event.preventDefault();
+  if (timer != null || !byId('student').value.trim()) return;
+  byId('topic').textContent = 'Невідоме число';
+  pool = [];
+  answers = [];
+  correct = 0;
+  question = null;
+  byId('feedback').textContent = '';
+  byId('feedback').className = '';
+  show('game');
+  updateCounts();
+  deadline = Date.now() + duration * 1000;
+  attempt = {id:crypto.randomUUID(), name:byId('student').value.trim(),
+    group:byId('group').value.trim(), trainer:'unknown', exits:0};
+  away = false;
+  timer = setInterval(tick, 200);
+  recordActivity('start');
+  tick();
+  next();
+};
+
+byId('play').onsubmit = event => {
+  event.preventDefault();
+  if (timer == null) return;
+  if (Date.now() >= deadline) return finish();
+  const raw = byId('answer').value;
+  if (!/^[0-9]{1,3}$/.test(raw)) return;
+  const [a,b] = question;
+  const value = Number(raw);
+  const expected = solve(a,b);
+  const ok = value === expected;
+  answers.push({a,b,value,expected,ok});
+  if (ok) correct++;
+  updateCounts();
+  const message = byId('feedback');
+  message.className = ok ? 'good' : 'bad';
+  message.textContent = (ok ? '✓ Правильно! ' : '✗ Помилка. ') +
+    complete(a,b) + (ok ? '' : ' (твоя відповідь — ' + value + ')');
+  next();
+};
+
+function finish() {
+  if (timer == null) return;
+  clearInterval(timer);
+  timer = null;
+  const mistakes = answers.filter(row => !row.ok);
+  show('end');
+  byId('summary').textContent = [byId('student').value.trim(), byId('group').value.trim(),
+    byId('topic').textContent, 'Усього відповідей — ' + answers.length].filter(Boolean).join(' · ');
+  byId('finalRight').textContent = correct;
+  byId('finalWrong').textContent = mistakes.length;
+  byId('review').textContent = !answers.length ? 'Спробуй ще раз!' :
+    mistakes.length ? 'Розбір помилок' : 'Усі відповіді правильні!';
+  const list = byId('mistakes');
+  list.replaceChildren();
+  for (const {a,b,value,expected} of mistakes) {
+    const item = document.createElement('li');
+    const q=missing_(a,b);
+    item.textContent = q.text + ' (твоя відповідь — ' + value + ')';
+    item.textContent += '\n' + '□ = '+q.reverse+' = '+expected+'\nПеревіряємо → '+complete(a,b);
+    list.append(item);
+  }
+  byId('title').focus();
+  queueResult(byId('student').value.trim(), byId('group').value.trim(),
+    answers.map(({a,b,value}) => [a,b,value]));
+}
+
+byId('again').onclick = () => {
+  if (sending || (pending && !confirm('Запис не підтверджено. Почати заново без повторного надсилання?'))) return;
+  pending = null;
+  attempt = null;
+  if (byId('again').textContent === 'До тренування') {
+    location.replace(location.pathname);
+    return;
+  }
+  byId('setup').reset();
+  byId('mistakes').replaceChildren();
+  byId('summary').textContent = '';
+  answers = [];
+  show('intro');
+  byId('student').focus();
+};
+byId('back').onclick = event => {
+  if (timer != null && !confirm('Вийти з тренування? Поточні відповіді буде втрачено.')) event.preventDefault();
+};
+let attempt = null;
+let away = false;
+function recordActivity(phase) {
+  const body = JSON.stringify({...attempt, phase});
+  // У разі закриття сторінки браузер може завершити доставку у фоні.
+  try {
+    if (phase === 'hide' && navigator.sendBeacon && navigator.sendBeacon(endpoint,body)) return;
+  } catch {}
+  fetch(endpoint,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+}
+function visibility(hidden) {
+  if (timer == null || !attempt) return;
+  if (Date.now() >= deadline) return finish();
+  if (hidden && !away) {
+    away = true;
+    attempt.exits++;
+    recordActivity('hide');
+  } else if (!hidden) {
+    away = false;
+    tick();
+  }
+}
+document.addEventListener('visibilitychange',()=>visibility(document.hidden));
+window.addEventListener('pagehide',()=>visibility(true));
+window.addEventListener('pageshow',()=>visibility(document.hidden));
+const endpoint = 'https://script.google.com/macros/s/AKfycbzpJG0-gibmMdB6LP4uTcZqbv5V5N4PAElNUTJLMM0loN_OftICSH5pBerZZaHsZfmy/exec';
+let pending = null;
+let sending = false;
+
+function queueResult(name, group, rows) {
+  const info = attempt || {id:crypto.randomUUID(), exits:0};
+  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: "unknown", unknownAnswers: rows});
+  return sendResult();
+}
+
+async function sendResult() {
+  if (!pending || sending) return;
+  sending = true;
+  const status = byId('delivery');
+  status.className = '';
+  status.textContent = 'Надсилаємо результат… Залиш сторінку відкритою.';
+  byId('retry').hidden = true;
+  byId('again').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 40000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: pending,
+      credentials: 'omit',
+      redirect: 'follow',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    });
+    if (!response.ok || (await response.json()).ok !== true) throw Error('Запис не підтверджено');
+    pending = null;
+    status.textContent = '✓ Результат збережено в таблиці вчителя.';
+    status.className = 'good';
+  } catch {
+    status.textContent = 'Запис не підтверджено. Перевір з’єднання та повтори надсилання, не закриваючи сторінку.';
+    status.className = 'bad';
+    byId('retry').hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    sending = false;
+    byId('again').disabled = false;
+  }
+}
+
+byId('retry').onclick = sendResult;
+window.addEventListener('beforeunload', e => {
+  if (pending) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// Окремий тест з вигаданими даними. Звичайне тренування триває 300 секунд.
+if (new URLSearchParams(location.search).get('check') === '1') {
+  byId('intro').hidden = true;
+  byId('check').hidden = false;
+  byId('testSend').onclick = () => {
+    byId('check').hidden = true;
+    show('end');
+    byId('title').textContent = 'Перевірка підключення';
+    byId('summary').textContent = 'ТЕСТ-ЧИСЛО · 3-А · 60 відповідей';
+    byId('finalRight').textContent = 55;
+    byId('finalWrong').textContent = 5;
+    byId('again').textContent = 'До тренування';
+    return queueResult('ТЕСТ-ЧИСЛО','3-А',makePool().slice(0,60).map(([a,b],i) => [a,b,solve(a,b)-(i>=55?1:0)]));
+  };
+}
+</script>
+</body>
+</html>
