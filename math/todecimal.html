@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зі звичайного дробу в десятковий | Математика</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5ff;color:#1e293b;font:17px/1.5 Arial,sans-serif}
+header{text-align:center;color:white;background:linear-gradient(120deg,#2563eb,#7c3aed);padding:28px 12px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:24px}
+main{max-width:610px;margin:auto;padding:22px 16px}
+a{color:#1d4ed8;font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px 24px #243d8010;margin-top:18px}
+label{font-weight:bold;display:block;margin:15px 0 6px}
+input,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
+button{cursor:pointer;background:#2158d4;color:white;font-weight:bold;border:0;margin-top:18px}
+button:hover{background:#1746b1}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
+small{display:block;text-align:center;font-size:14px;color:#53647b;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.time{font-size:24px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+progress{width:100%;height:13px;accent-color:#2563eb;margin:10px 0 18px}
+.stats{display:flex;gap:10px;text-align:center}
+.stats div{flex:1;border-radius:14px;padding:12px 4px;font-size:15px}
+.stats b{display:block;font-size:26px}
+.good{color:#116341;background:#def9ec}.bad{color:#a32130;background:#ffebee}
+#task{font-size:clamp(18px,4.65vw,36px);text-align:center;margin:16px 0}
+#answer{text-align:center;font-size:24px}
+#feedback{min-height:56px;margin-top:15px;border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:bold;padding:8px}
+#summary{margin:8px 0 20px;color:#425574;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}li{white-space:pre-line;line-height:1.75;padding:10px 0;border-bottom:1px solid #e2e8f0}
+#delivery{padding:12px;border-radius:12px;margin-top:14px;text-align:center}
+button:disabled{opacity:.6;cursor:wait}
+#review{margin-top:20px;font-size:20px}
+[hidden]{display:none!important}
+@media(max-width:550px){header{padding:16px 8px}main{padding:14px 12px}section{margin-top:12px}body.running header,body.running nav{display:none}body.running section{margin:0}}
+
+.hint{margin-top:15px;background:#f1efff;color:#423a85;padding:14px;border-radius:13px}
+ select{font:inherit;color:inherit;border:1px solid #b9c6db;border-radius:13px;background:white;width:100%;padding:13px}
+#category{display:block;margin:18px auto 6px;text-align:center;font-size:15px;color:#5940af;font-weight:bold}
+#source{display:block;text-align:center;font-size:clamp(27px,7vw,40px);font-weight:bold}
+.units{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.units label{display:flex;align-items:center;gap:7px;font-size:20px;margin:0}
+.units input{background:#f3f6ff;color:#2147aa;padding:11px 3px;border:2px solid #91a7ee;font-size:24px;font-weight:bold;text-align:center;width:clamp(94px,27vw,118px)}
+#tip{text-align:center;font-size:15px;color:#51617a}
+#quick{margin-top:14px;padding:12px;border-radius:14px;background:#f1edff;color:#493397;text-align:center;font-size:20px;font-weight:bold}
+#feedback{text-align:center}
+li{white-space:normal}
+li strong{display:block;font-size:19px}
+li span{display:block;color:#99501e}
+#source svg{width:min(100%,280px,38vh);display:block;margin:auto}
+#source{font-variant-numeric:tabular-nums}
+#actions{display:flex;gap:12px}
+#no{background:#6443b5}
+#extra{font-size:26px;font-weight:bold}
+.units button{width:50px;margin:0;font-size:24px;padding:10px}
+.units input{width:min(170px,52vw)}
+#tip{color:#972531}
+#topic{font-size:16px}
+#category{margin:10px auto}
+#quick{line-height:1.6}
+@media(max-height:720px){.running section{padding:12px}.stats div{padding:4px}progress{margin:4px 0}#submit{margin-top:5px}#feedback{margin-top:6px}}
+#board,.reviewpic{text-align:center;color:#18375c;font-weight:bold}
+#board h2{font-size:clamp(18px,4.2vw,23px);line-height:1.42;overflow-wrap:anywhere}
+#board svg,.reviewpic svg{display:block;width:min(100%,335px);max-height:32vh;margin:6px auto}
+.reviewpic svg{max-height:210px}
+.inline{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto;font-size:22px}
+.single{display:inline-flex;flex-direction:column;align-items:center}
+#board input{border:2px solid #92b1eb;text-align:center;font-size:21px;background:#f2f6ff;padding:9px 3px;width:94px;font-weight:bold;color:#163f94}
+#board input[inputmode=decimal]{width:155px}
+.fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;font-size:24px;line-height:1.2;padding:3px}
+.fraction span{padding:3px 5px;color:inherit}
+.fraction span:first-child{border-bottom:2px solid currentColor}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:7px;margin-top:12px}
+#board button{margin:0;background:#eaf1ff;color:#214389;border:2px solid #cfdefb;font-size:17px;padding:10px 7px}
+#board button[aria-pressed=true]{color:white;background:#204bb3;border-color:#16387a}
+#board .sign,#board .comma{font-size:21px;padding:5px;width:55px;margin-top:5px}
+#category{color:#6140ab}
+@media(max-width:500px){.picks{grid-template-columns:1fr}#board button{font-size:16px;padding:8px}#topic{font-size:15px}#board svg{max-height:28vh}}
+#game{padding:16px}
+#category{font-size:18px;margin-top:6px}
+#tip{margin-top:8px}
+#submit{margin-top:9px}
+#feedback{margin-top:8px;font-size:15px;min-height:36px}
+@media(max-width:500px){#game{padding:10px}.stats div{padding:4px}progress{margin:4px auto}.stats b{font-size:20px}}
+</style>
+</head>
+<body>
+<header><h1>Зі звичайного дробу в десятковий</h1></header>
+<main>
+<nav><a href="index.html" id="back">До тренажерів з математики</a></nav>
+<section id="check" hidden>
+<h2>Перевірка підключення</h2>
+<p>Тестовий запис «ТЕСТ-todecimal» містить три правильні відповіді.</p><button id="testSend">Надіслати тестовий запис</button>
+</section>
+<section id="intro">
+<h2>Тренування на 5 хвилин</h2>
+<p>Перетвори дріб на десятковий. Можна вводити кому або крапку. У письмовому режимі скористайся чернеткою.</p><div id="quick"><span class="fraction"><span>3</span><span>4</span></span> = 0,75</div><form id="setup" autocomplete="off"><label for="variant">Підтема</label><select id="variant"><option value="-1">Усі підтеми</option><option value="0">Усно</option><option value="1">Нескладне письмове ділення</option></select><label for="student">Ім’я або код учня</label>
+<input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
+<label for="group">Клас (за бажанням)</label>
+<input id="group" maxlength="12" placeholder="Наприклад, 5-А">
+<button>Почати тренування</button>
+</form>
+<small>Учитель бачить ім’я або код, клас, відповіді та кількість виходів зі сторінки. Перехід на іншу вкладку, згортання або блокування екрана може зарахуватися як вихід. Таймер не зупиняється.</small>
+</section>
+<section id="game" hidden>
+<div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
+<progress id="bar" max="300" value="300" aria-label="Залишок часу"></progress>
+<div class="stats">
+<div class="good">Правильно<b id="right">0</b></div>
+<div class="bad">Неправильно<b id="wrong">0</b></div>
+</div>
+<form id="play" autocomplete="off">
+<span id="category"></span>
+<div id="board"></div><p id="tip" role="alert"></p><button id="submit">Перевірити</button></form><p id="feedback" aria-live="polite"></p>
+</section>
+<section id="end" hidden>
+<h2 tabindex="-1" id="title">Час вийшов!</h2>
+<p id="summary"></p>
+<div class="stats">
+<div class="good">Правильно<b id="finalRight"></b></div>
+<div class="bad">Неправильно<b id="finalWrong"></b></div>
+</div>
+<p id="delivery" role="status" aria-live="polite"></p>
+<button id="retry" hidden>Повторити надсилання</button>
+<h2 id="review"></h2>
+<ul id="mistakes"></ul>
+<button id="again">Тренуватися ще раз</button>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const duration = 300; // Тривалість у секундах
+let deadline, timer, question, pool, answers, correct;
+
+function show(id) {
+  for (const page of ['intro','game','end']) byId(page).hidden = page !== id;
+  document.body.classList.toggle('running', id === 'game');
+}
+
+const catalog19={
+ todecimal:['Зі звичайного дробу в десятковий',16,['Усно','Нескладне письмове ділення']],
+ angles:['Кути й трикутники',18,['Види кутів','Трикутники за кутами','Трикутники за сторонами','Третій кут','Суміжні кути','Вертикальні кути','Вимірювання кута']],
+ lines:['Промінь, пряма, відрізок',20,['Види фігур','Належність точки','Перетин','Паралельність і перпендикулярність']],
+ mixednums:['Мішані числа',14,['У неправильний дріб','У мішане число']],
+ ratios:['Пропорції та відношення',15,['Невідомий член пропорції','Скорочення відношення','Пропорційний поділ','Задачі на пропорцію']],
+ transversal:['Кути при перетині прямих',16,['Дві прямі','Відповідні кути','Внутрішні різносторонні','Внутрішні односторонні','Визначення пари кутів']],
+ identities:['Формули скороченого множення',14,['Різниця квадратів','Квадрат суми','Квадрат різниці','Розкладання на множники']],
+ exponents:['Властивості степеня',18,['Добуток степенів','Частка степенів','Степінь степеня','Степінь добутку','Степінь частки','Нульовий показник']],
+ functions:['Функція та її графік',15,['Значення функції','Читання графіка','Належність точки','Нуль функції','Формула за графіком']],
+ quads:['Чотирикутники та їхні площі',14,['Квадрат','Прямокутник','Паралелограм','Ромб','Трапеція','Види чотирикутників']],
+ progressions:['Арифметична й геометрична прогресії',12,['Різниця','Знаменник','Член арифметичної прогресії','Член геометричної прогресії','Сума арифметичної прогресії','Сума геометричної прогресії']],
+ counting:['Комбінаторика',12,['Правило добутку','Перестановки','Розміщення','Комбінації','Правило суми']],
+ vectors:['Вектори',14,['Координати вектора','Сума','Різниця','Множення на число','Довжина','Скалярний добуток']],
+ transforms:['Геометричні перетворення',15,['Осьова симетрія','Центральна симетрія','Паралельне перенесення','Поворот','Гомотетія']]
+};
+function problem19(mode,id){
+ const parts=catalog19[mode][2],l=parts.length;
+ if(!Number.isInteger(id)||id<0||id>=l*96)throw Error('Завдання');
+ let seed=893+id*137;
+ function r(lo,hi){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return lo+Math.floor(seed/4294967296*(hi-lo+1))}
+ const pick=a=>a[r(0,a.length-1)],gcd=(x,y)=>y?gcd(y,x%y):x;
+ const j=Math.floor(id/l),k=id%l, q={part:parts[k],kind:'int',unit:'',art:[],log:''};
+ const a=r(2,9),b=r(2,8),c=r(2,6),sg=x=>x<0?'−'+(-x):String(x);
+ const point=(x,y)=>'('+sg(x)+'; '+sg(y)+')',pow=x=>String(x).split('').map(n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]).join('');
+ const sub=x=>String(x).split('').map(n=>'₀₁₂₃₄₅₆₇₈₉'[n]).join('');
+ function set(text,res,why,kind='int'){q.text=text;q.a=Array.isArray(res)?res:[res];q.why=why;q.kind=kind}
+ function choice(text,answer,list,why){
+  let v=Array.from(new Set([answer,...list]));
+  for(let i=v.length-1;i>0;i--){let z=r(0,i);[v[i],v[z]]=[v[z],v[i]]}
+  q.options=v;set(text,v.indexOf(answer),why,'pick');
+ }
+ function yes(text,ok,why){choice(text,ok?'Так':'Ні',['Так','Ні'],why)}
+ const deg=x=>x+'°';
+ if(mode==='todecimal'){
+  const d=pick(k?[8,16,20,25,32,40,50,80,125]:[2,4,5,10,20,100]);
+  let n=r(1,d-1);if(k)while(gcd(n,d)!==1)n--;
+  q.frac=[n,d];set('Запиши десятковим дробом',Math.round(n/d*100000),n+' ÷ '+d+' = '+String(n/d).replace('.',',')+'.','decimal');q.log=n+'/'+d;
+ }else if(mode==='angles'){
+  const x=pick([25,30,35,40,45,50,55,60,65,70,75,80,85,95,100,105,110,115,120,125,130,135,140,145,150,155]);
+  if(!k){
+   const v=[r(20,80),90,r(100,160),180][j%4],list=['Гострий','Прямий','Тупий','Розгорнутий'];
+   q.art=['angle',v];q.log=deg(v);choice('Який це кут?',list[j%4],list,deg(v)+' — '+list[j%4].toLowerCase()+' кут.');
+  }else if(k===1||k===3){
+   let A=[r(61,79),90,r(95,115)][j%3],B=r(30,55);if(A+B<95)B=40;
+   let C=180-A-B;q.art=['triangle',A,B,k===3];q.log=[A,B].join('°, ')+'°';
+   if(k===1){let types=['Гострокутний','Прямокутний','Тупокутний'];choice('Визнач вид трикутника за кутами.',types[j%3],types,'Порівняй найбільший кут '+deg(Math.max(A,B,C))+' з 90°.')}
+   else{set('Знайди третій кут.',C,'180° − '+deg(A)+' − '+deg(B)+' = '+deg(C));q.unit='°'}
+  }else if(k===2){
+   let z=a+3,s=[[z,z,z],[z,z,z+2],[z,z+1,z+2]][j%3],types=['Рівносторонній','Рівнобедрений (рівно дві рівні сторони)','Різносторонній'];
+   q.art=['sides',...s];q.log=s.join(', ');choice('Визнач вид трикутника за сторонами.',types[j%3],types,'Кількість різних довжин — '+(j%3+1)+'.');
+  }else if(k===6){
+   let v=10+10*(j%17);q.art=['angle',v,true];q.log=deg(v);set('Визнач величину кута. Одна поділка — 10°.',v,'Від правого променя відлічи '+v/10+' поділок по 10°.');q.unit='°';
+  }else{
+   q.art=['cross',x,k===5?2:1];q.log=deg(x);set('Знайди кут x.',k===5?x:180-x,k===5?'Вертикальні кути рівні.':'Суміжні кути разом становлять 180°.');q.unit='°';
+  }
+ }else if(mode==='lines'){
+  const types=['Пряма','Промінь','Відрізок'],key=j%3;
+  if(k===0){
+   q.art=['line',key,null,r(-3,3)];q.log=types[key];choice('Що зображено?',types[key],types,['Пряма необмежена в обидва боки.','Промінь має початок і продовжується в один бік.','Відрізок має два кінці.'][key]);
+  }else if(k===1){
+   const pos=[-1,1,3,4][Math.floor(j/3)%4],ok=pos!==4&&(key===0||pos===1||(key===1&&pos===3));
+   q.art=['line',key,pos,r(-2,2)];q.log='P '+['ліворуч від A','між A і B','праворуч від B','поза прямою'][[-1,1,3,4].indexOf(pos)];
+   yes('Чи належить точка P '+['прямій AB','променю AB','відрізку AB'][key]+'?',ok,['Перевір, чи лежить P на прямій через A та B.','Промінь іде від A через B і далі.','Відрізок обмежений точками A та B.'][key]);
+  }else if(k===2){
+   const v=j%6; q.art=['intersect',v,r(-1,1)];q.log='Варіант '+(v+1);
+   yes('Чи перетинаються '+['відрізки','відрізки','промені','промені','прямі','прямі'][v]+' AB і CD?',v%2===0,['Перевір, чи точка перетину лежить на обох відрізках.','Урахуй напрямки обох променів.','Різні паралельні прямі не перетинаються.'][Math.floor(v/2)]);
+  }else{
+   const l=['Паралельні','Перпендикулярні','Перетинаються не під прямим кутом'];q.art=['relation',key,r(-2,2)];q.log=l[key];choice('Як розташовані прямі?',l[key],l,['Вони не перетинаються.','Між прямими кут 90°.','Вони мають спільну точку, кут не дорівнює 90°.'][key]);
+  }
+ }else if(mode==='mixednums'){
+  let d=r(2,12),n=r(1,d-1);while(gcd(n,d)>1)n--;
+  let num=a*d+n;
+  q.frac=k?[num,d]:[n,d,a];q.log=k?num+'/'+d:a+' '+n+'/'+d;
+  set(k?'Запиши мішаним числом.':'Запиши неправильним дробом.',k?[a,n,d]:[num,d],a+' × '+d+' + '+n+' = '+num+'. Знаменник залишається '+d+'.',k?'mixed':'frac');
+ }else if(mode==='ratios'){
+  let g=gcd(a,b),x=a/g,y=b/g;
+  if(k===0){let nums=[a,b,a*c,b*c],pos=j%4,val=nums[pos];nums[pos]='x';set(nums[0]+' : '+nums[1]+' = '+nums[2]+' : '+nums[3],val,'Добуток крайніх членів дорівнює добутку середніх. '+a+' × '+b*c+' = '+b+' × '+a*c+'.')}
+  if(k===1)set('Скороти відношення '+a*c+' : '+b*c+' до найпростіших чисел.',[x,y],'Поділи обидва числа на '+g*c+'.','ratio');
+  if(k===2)set('Поділи '+(x+y)*c+' у відношенні '+x+' : '+y+'. Запиши частини в цьому порядку.',[x*c,y*c],'Одна частка дорівнює '+(x+y)*c+' ÷ ('+x+' + '+y+') = '+c+'.','pair');
+  if(k===3)set(a+' зош. коштують '+a*c+' грн. Скільки гривень коштують '+(a+b)+' таких зошитів?',(a+b)*c,'Ціна одного зошита — '+c+' грн. Помнож її на '+(a+b)+'.');
+ }else if(mode==='transversal'){
+  const x=r(40,72),v=k===4?j%3:k-1;
+  if(!k){let y=j%2?2:1;q.art=['cross',x,y];q.log=deg(x)+(y===2?' вертикальний':' суміжний');set('Знайди кут x.',y===2?x:180-x,y===2?'Вертикальні кути рівні.':'Відніми від 180° відомий кут.');q.unit='°'}
+  else{
+   const types=['Відповідні','Внутрішні різносторонні','Внутрішні односторонні'];
+   q.art=['trans',x,v,k===4];q.log=types[v]+' '+(k===4?'':deg(x));
+   const why=['Однакове положення при двох перетинах.','Між прямими по різні боки січної.','Між прямими з одного боку січної.'][v];
+   if(k===4)choice('Як називають виділену пару кутів?',types[v],types,why);
+   else{set('a ∥ b. Знайди кут x.',v===2?180-x:x,why+(v===2?' Сума кутів 180°.':' Кути рівні.'));q.unit='°'}
+  }
+ }else if(mode==='identities'){
+  const m=r(1,5),n=r(1,10),u=(m===1?'':m)+'x',p=(m===1?'':m*m)+'x²',z=2*m*n+'x';
+  const plus='('+u+' + '+n+')',minus='('+u+' − '+n+')',sq=[p+' − '+n*n,p+' + '+z+' + '+n*n,p+' − '+z+' + '+n*n],f=[minus+plus,plus+'²',minus+'²'],i=k===3?j%3:k;
+  choice((k===3?'Розклади на множники. ':'Розкрий дужки. ')+(k===3?sq[i]:f[i]),k===3?f[i]:sq[i],k===3?[...f,'('+u+' + '+(n+1)+')²']:[...sq,p+' + '+n*n],['(a − b)(a + b) = a² − b²','(a + b)² = a² + 2ab + b²','(a − b)² = a² − 2ab + b²'][i]);
+ }else if(mode==='exponents'){
+  const m=a+b;
+  let s=['x'+pow(a)+' · x'+pow(b),'x'+pow(m)+' : x'+pow(b),'(x'+pow(a)+')'+pow(c),'('+a+'x)'+pow(c),'(x : '+b+')'+pow(c),a+'⁰'][k];
+  if(k<3)set(s+' = xⁿ. Знайди n, якщо x > 1.',[m,a,a*c][k],['Додай показники.','Відніми показники.','Перемнож показники.'][k]);
+  else if(k<5){let op=k===3?' · ':' : ',u=k===3?String(a):'x',v=k===3?'x':String(b),z=pow(c);
+   choice('Застосуй правило. '+s,u+z+op+v+z,[u+op+v+z,u+z+op+v,u+z+op+v+z],'Піднеси до степеня обидві частини виразу.')}
+  else set('Обчисли '+(j%2?'('+a+' + '+b+')⁰':s),1,'Ненульове число в нульовому степені дорівнює 1.');
+ }else if(mode==='functions'){
+  const m=pick([-2,-1,1,2]),n=r(-3,3);
+  const f=(t,z)=>(t===1?'':t===-1?'−':sg(t))+'x'+(z>0?' + '+z:z<0?' − '+(-z):'');
+  let x=r(-3,3);if(Math.abs(m*x+n)>5)x=-Math.sign(n*m);
+  const y=m*x+n,rule=f(m,n);
+  if(k===0){
+   if(j%3===0)set('f(x) = x² − '+a+'. Знайди f('+sg(x)+').',x*x-a,'Піднеси '+sg(x)+' до квадрата й відніми '+a+'.');
+   else set('f(x) = '+rule+'. Знайди f('+sg(x)+').',y,'Підстав x = '+sg(x)+' у формулу.');
+  }
+  if(k===1||k===4){q.art=['plot',m,n];q.log='y = '+rule;
+   if(k===1)set('За графіком знайди f('+sg(x)+').',y,'На прямій y = '+rule+' знайди точку '+point(x,y)+'.');
+   else choice('Яка формула відповідає графіку?','y = '+rule,[f(m,n),f(-m,n),f(m,n+1),f(-m,n-1)].map(v=>'y = '+v),'Нахил — '+sg(m)+', перетин з віссю y — '+sg(n)+'.');
+  }
+  if(k===2)yes('Чи лежить A'+point(x,y+j%2)+' на графіку y = '+rule+'?',j%2===0,'Для x = '+sg(x)+' отримаємо y = '+sg(y)+'.');
+  if(k===3)set('Знайди нуль функції y = '+f(m,-m*x)+'.',x,'Прирівняй вираз до нуля та знайди x.');
+ }else if(mode==='quads'){
+  const kind=k===5?j%5:k;
+  const sides=[[a],[a+b,b],[a+c,c],[2*a,2*b+(a===b?2:0)],[a+2*b,a,2*c]][kind];
+  const [u,v,h]=sides,types=catalog19.quads[2].slice(0,5);
+  q.art=['quad',kind,sides,k===5];q.log=types[kind]+' '+sides.join(', ');
+  if(k===5)choice('Вибери найточнішу назву фігури.',types[kind],types,['Усі сторони рівні й усі кути прямі.','Чотири прямі кути, сусідні сторони різні.','Протилежні сторони попарно паралельні.','Усі сторони рівні, кути не прямі.','Лише одна пара паралельних сторін.'][kind]);
+  else{
+   const data=['Сторона '+u+' см.','Сторони '+u+' і '+v+' см.','Основа '+u+' см, висота '+v+' см.','Діагоналі '+u+' і '+v+' см.','Основи '+u+' і '+v+' см, висота '+h+' см.'][kind];
+   set(data+' Знайди площу.',[u*u,u*v,u*v,u*v/2,(u+v)*h/2][kind],['S = a²','S = ab','S = ah','S = d₁d₂ ÷ 2','S = (a + b)h ÷ 2'][kind]);q.unit='см²';
+  }
+ }else if(mode==='progressions'){
+  const geo=k%2===1,d=geo?2+j%2:(j%4===0?-1:1)*c,n=geo?r(3,6):r(4,10);
+  const seq=Array.from({length:n},(_,i)=>geo?a*d**i:a+i*d);
+  if(k<2)set('Знайди '+(geo?'знаменник':'різницю')+'. '+seq.slice(0,3).map(sg).join(', ')+', …',d,geo?'Поділи другий член на перший.':'Від другого члена відніми перший.');
+  else{
+   const letter=geo?'b':'a',prompt=letter+'₁ = '+a+', '+(geo?'q':'d')+' = '+sg(d)+'. Знайди '+(k<4?letter:'S')+sub(n)+'.';
+   set(prompt,k<4?seq[n-1]:seq.reduce((s,z)=>s+z,0),['','','aₙ = a₁ + (n − 1)d','bₙ = b₁ · qⁿ⁻¹','Sₙ = n(a₁ + aₙ) ÷ 2','Sₙ = b₁(qⁿ − 1) ÷ (q − 1)'][k]);
+  }
+ }else if(mode==='counting'){
+  const n=a+1,p=j%2?3:2;
+  if(k===0)set('Є '+a+' видів соку та '+b+' видів печива. Скільки способів вибрати один сік і одне печиво?',a*b,'Для кожного соку є '+b+' варіантів печива. '+a+' × '+b+'.');
+  if(k===1){let n=3+j%4;set('Скількома способами можна розставити в ряд '+n+' різних '+['книжок','кубиків','листівок','олівців'][Math.floor(j/4)%4]+'?',Array.from({length:n},(_,i)=>i+1).reduce((x,y)=>x*y,1),'Перемнож числа від 1 до '+n+' включно.')}
+  if(k===2)set('У змаганні '+n+' учасників. Скільки варіантів розподілу перших '+p+' місць без нічиїх?',n*(n-1)*(p===3?n-2:1),'Порядок важливий. '+Array.from({length:p},(_,i)=>n-i).join(' × ')+'.');
+  if(k===3)set('Із групи у '+n+' осіб обирають '+p+' для команди. Скільки різних команд можливі?',n*(n-1)*(p===3?n-2:1)/(p===3?6:2),'Порядок неважливий. Кількість упорядкованих виборів поділи на '+(p===3?6:2)+'.');
+  if(k===4)set('Є '+a+' різних ручок і '+b+' різних олівців. Скільки способів вибрати один предмет?',a+b,'Обирають ручку або олівець. Додай кількості.');
+ }else if(mode==='vectors'){
+  let x=r(-4,4),y=r(-4,4),u=r(-4,4),v=r(-4,4);
+  if(x===u&&y===v)u=x===4?3:x+1;
+  if(k===0){q.art=['vector',x,y,u,v];set('A'+point(x,y)+', B'+point(u,v)+'. Знайди координати вектора AB.',[u-x,v-y],'Від координат кінця відніми координати початку.','xy')}
+  if(k===1||k===2){let z=k===1?1:-1;set('a = '+point(x,y)+', b = '+point(u,v)+'. Знайди a '+(z>0?'+':'−')+' b.',[x+z*u,y+z*v],'Виконай дію окремо для кожної координати.','xy')}
+  if(k===3){const z=j%2?-c:c;set('a = '+point(x,y)+'. Знайди '+sg(z)+'a.',[z*x,z*y],'Помнож кожну координату на '+sg(z)+'.','xy')}
+  if(k===4){let [a,b,d]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);if(j%2)[a,b]=[b,a];set('Знайди довжину вектора '+point(j%3?a:-a,j%4?-b:b)+'.',d,'Довжина дорівнює квадратному кореню із суми квадратів координат.')}
+  if(k===5)set('a = '+point(x,y)+', b = '+point(u,v)+'. Знайди a · b.',x*u+y*v,'Перемнож відповідні координати й додай добутки.');
+ }else if(mode==='transforms'){
+  let x=pick([-4,-3,-2,-1,1,2,3,4]),y=pick([-4,-3,-2,-1,1,2,3,4]),u=r(-3,3),v=r(-3,3);
+  if(!u&&!v)u=1;
+  if(k===4){x=Math.sign(x)*r(1,2);y=Math.sign(y)*r(1,2)}
+  q.art=['point',x,y];
+  const p='A'+point(x,y)+'. ',z=j%2;
+  const what=[z?'Симетрія відносно осі y':'Симетрія відносно осі x','Симетрія відносно початку координат','Перенесення на вектор '+point(u,v),'Поворот навколо початку координат на 90° '+(z?'за годинниковою стрілкою':'проти годинникової стрілки'),'Гомотетія з центром у початку координат і коефіцієнтом '+(z?-2:2)][k];
+  set(p+what+'. Знайди A′.',[z?[-x,y]:[x,-y],[-x,-y],[x+u,y+v],z?[y,-x]:[-y,x],[(z?-2:2)*x,(z?-2:2)*y]][k],[z?'Зміни знак x.':'Зміни знак y.','Зміни обидва знаки.','Додай координати вектора до координат точки.',z?'(x; y) → (y; −x)':'(x; y) → (−y; x)','Помнож обидві координати на коефіцієнт.'][k],'xy');
+ }
+ return q;
+}
+function ok19(q,v){
+ if(!Array.isArray(v)||v.length!==q.a.length||!v.every(n=>Number.isInteger(n)&&Math.abs(n)<=99999999))throw Error('Формат');
+ if(q.kind==='pick'&&!q.options[v[0]])throw Error('Вибір');
+ if(q.kind==='frac')return v[1]>0&&v[0]*q.a[1]===v[1]*q.a[0];
+ if(q.kind==='mixed')return v[0]===q.a[0]&&v[1]>0&&v[1]<v[2]&&v[1]*q.a[2]===q.a[1]*v[2];
+ return q.a.every((n,i)=>n===v[i]);
+}
+function answer19(q,v){
+ if(q.kind==='pick')return q.options[v[0]];
+ if(q.kind==='decimal')return String(v[0]/100000).replace('.',',');
+ if(q.kind==='frac'||q.kind==='mixed')return (v.length===3?v[0]+' ':'')+v.slice(-2).join('/');
+ if(q.kind==='xy')return '('+v.join('; ')+')';
+ return v.join(q.kind==='ratio'?' : ':'; ')+q.unit;
+}
+
+function draw19(q){
+ const [type,a,b,c,d]=q.art;if(!type)return '';
+ let W=340,H=188,s='';
+ const blue='#234e95',red='#b33554',green='#087469',rad=Math.PI/180;
+ function line(x,y,u,v,end='',color=blue,style=''){s+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="2.6" '+(end?'marker-end="url(#arrow)" ':'')+(end===2?'marker-start="url(#arrow)" ':'')+style+'/>'}
+ function text(x,y,label,color=blue,size=16){s+='<text x="'+x+'" y="'+(y+size*.33)+'" font-size="'+size+'" text-anchor="middle" fill="'+color+'" stroke="#fff" stroke-width="3" paint-order="stroke">'+label+'</text>'}
+ function dot(x,y,v,dx=0,dy=-16,color=blue){s+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+color+'"/>';if(v)text(x+dx,y+dy,v,color)}
+ function polygon(p){s+='<polygon points="'+p.map(e=>e.join(',')).join(' ')+'" fill="#e4efff" stroke="'+blue+'" stroke-width="2.6"/>'}
+ const pt=(x,y,t,r)=>[x+r*Math.cos(rad*t),y-r*Math.sin(rad*t)];
+ function wedge(x,y,start,end,v,color=red,dist=48){
+  const steps=Array.from({length:25},(_,i)=>pt(x,y,start+(end-start)*i/24,30));
+  s+='<polygon points="'+[[x,y],...steps].map(e=>e.join(',')).join(' ')+'" fill="'+color+'" opacity=".20"/>';
+  text(...pt(x,y,(start+end)/2,dist),v,color,15)
+ }
+ if(type==='angle'){
+  const x=170,y=160;
+  if(b)for(let t=0;t<=180;t+=10)line(...pt(x,y,t,118),...pt(x,y,t,t%30?126:133),'','#8399c0');
+  line(x,y,316,y,1);line(x,y,...pt(x,y,a,140),1);wedge(x,y,0,a,'?');dot(x,y);
+ }
+ if(type==='triangle'||type==='sides'){
+  let xx,yy;
+  if(type==='triangle'){
+   let side=Math.sin(b*rad)/Math.sin((180-a-b)*rad);xx=side*Math.cos(a*rad);yy=side*Math.sin(a*rad);
+  }else{xx=(a*a+c*c-b*b)/(2*c*c);yy=Math.sqrt((a/c)**2-xx*xx)}
+  const scale=Math.min(216/(Math.max(1,xx)-Math.min(0,xx)),114/yy),left=170-(Math.max(1,xx)+Math.min(0,xx))*scale/2;
+  const X=left+scale*xx,Y=148-scale*yy,R=left+scale;
+  polygon([[left,148],[R,148],[X,Y]]);
+  if(type==='triangle'){text(left,167,a+'°');text(R,167,b+'°');text(X,Y-17,c?'?':(180-a-b)+'°',red)}
+  else{text((X+left)/2-17,(Y+148)/2,a);text((X+R)/2+17,(Y+148)/2,b);text((left+R)/2,166,c)}
+ }
+ if(type==='cross'){
+  line(14,94,326,94);const len=Math.min(138,82/Math.sin(rad*a));
+  line(...pt(170,94,a+180,len),...pt(170,94,a,len));
+  wedge(170,94,0,a,a+'°',green,59);wedge(170,94,b===2?180:a,b===2?180+a:180,'x',red,51)
+ }
+ if(type==='trans'){
+  H=252;const x=170+50/Math.tan(a*rad),u=340-x;
+  line(12,76,328,76);line(12,176,328,176);text(19,59,'a');text(19,159,'b');
+  line(...pt(u,176,a+180,76),...pt(x,76,a,76));
+  wedge(x,76,b?180:0,b?180+a:a,c?'1':a+'°',green,48);
+  wedge(u,176,b===2?a:0,b===2?180:a,c?'2':'x',red,47)
+ }
+ if(type==='line'){
+  const Y=x=>94+(x-170)*c/9;
+  let x=a?92:16,u=a===2?248:324;line(x,Y(x),u,Y(u),a===0?2:a===1?1:0);
+  if(b!==null){dot(92,Y(92),'A');dot(248,Y(248),'B');let p=b===4?170:92+78*b*.8+(b===3?26:0);dot(p,Y(p)+(b===4?48:0),'P',0,17,red)}
+  else if(a){dot(x,Y(x));if(a===2)dot(u,Y(u))}
+ }
+ if(type==='intersect'){
+  const ar=Math.floor(a/2),X=170+b*22;
+  if(a===5){line(28,58,312,58,2);line(28,133,312,133,2);dot(78,58,'A');dot(252,58,'B');dot(78,133,'C');dot(252,133,'D')}
+  else{
+   const end=a===1?X-40:258;
+   line(70,94,a===3?14:ar?322:end,94,ar);dot(70,94,'A');dot(a===3?40:end,94,'B');
+   line(X,ar===2?178:150,X,12,ar);dot(X,150,'C',-18,0);dot(X,ar?48:12,'D',18,0)
+  }
+ }
+ if(type==='relation'){
+  const m=b*.16;
+  if(!a){for(let y of [62,128])line(25,y-145*m,315,y+145*m,2)}
+  else{line(25,94-145*m,315,94+145*m,2);let t=a===1?Math.atan(m)*(-1/rad)+90:43;
+   line(...pt(170,94,t+180,85),...pt(170,94,t,85),2);
+   if(a===1){const x=pt(170,94,t,15),y=pt(170,94,t-90,15),z=pt(...x,t-90,15);line(...x,...z);line(...y,...z)}
+  }
+ }
+ if(type==='quad'){
+  const [u,v,h]=b;
+  if(a===3){
+   const f=Math.min(256/u,154/v),x=f*u/2,y=f*v/2;
+   polygon([[170-x,94],[170,94-y],[170+x,94],[170,94+y]]);
+   if(!c){line(170-x,94,170+x,94,'',green);line(170,94-y,170,94+y,'',green);text(170+x/2,80,u);text(152,94+y/2,v)}
+  }else{
+   const ratio=a===0?1:a===1?1.72:a===2?1.55:1.8,w=126*ratio,X=(340-w)/2,shift=a===2?46:a===4?48:0;
+   const L=X+shift,R=X+w-(a===4?shift:0);
+   polygon([[X,157],[X+w,157],[R,31],[L,31]]);
+   if(!c){text(170,173,u);if(a===1)text(X-16,94,v);
+    if(a>1){line(L,31,L,157,'',green,'stroke-dasharray="5 3"');text(L+16,94,a===2?v:h,green);if(a===4)text(170,15,v);line(L,146,L+11,146);line(L+11,146,L+11,157)}
+   }
+  }
+  text(170,8,'',blue);
+ }
+ if(['plot','point','vector'].includes(type)){
+  H=W=288;const z=x=>144+23*x;
+  for(let i=-5;i<=5;i++){line(z(i),17,z(i),271,'','#d3dff1','style="stroke-width:1"');line(17,z(i),271,z(i),'','#d3dff1','style="stroke-width:1"')}
+  line(12,144,278,144,1);line(144,276,144,10,1);
+  if(type==='plot')line(z(-6),z(6*a-b),z(6),z(-6*a-b),'',red);
+  for(let i=-5;i<=5;i++)if(i){text(z(i),157,i,blue,11);text(131,z(-i),i,blue,11)}
+  text(132,157,'0',blue,11);text(277,130,'x');text(160,12,'y');
+  if(type==='vector'){line(z(a),z(-b),z(c),z(-d),1);dot(z(c),z(-d),'B',11,-12,red)}
+  if(type!=='plot')dot(z(a),z(-b),'A',-11,-12,red)
+ }
+ return '<svg role="img" aria-label="Креслення до завдання" viewBox="0 0 '+W+' '+H+'"><defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto-start-reverse"><path d="M0 0L5 2.5L0 5Z" fill="'+blue+'"/></marker></defs>'+s+'</svg>';
+}
+
+const mode='todecimal';
+const el=byId,board=el('board'),meta=catalog19[mode];
+let filter16=-1,q,picked;
+function shuffle19(a){
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+}
+function makePool(){
+ const groups=[],l=meta[2].length;
+ for(let k=0;k<l;k++){
+  if(filter16!==-1&&k!==filter16)continue;
+  const group=[],seen=new Set();
+  for(let j=0;j<96;j++){
+   const i=j*l+k,t=problem19(mode,i),key=t.text+'|'+t.log+'|'+JSON.stringify(t.art);
+   if(!seen.has(key)){seen.add(key);group.push(i)}
+  }
+  groups.push(shuffle19(group));
+ }
+ const count=Math.max(...groups.map(g=>g.length)),out=[];
+ for(let i=0;i<count;i++){
+  let batch=shuffle19(groups.map(g=>g[i%g.length]));
+  if(batch.length>1&&out.length&&out[out.length-1]%l===batch[0]%l)batch.reverse();
+  out.push(...batch);
+ }
+ return out.reverse();
+}
+const num19=(label,decimal=false)=>'<input required maxlength="8" inputmode="'+(decimal?'decimal':'numeric')+'" aria-label="'+label+'" placeholder="?">';
+const frac19=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>';
+function field19(){
+ const kind=q.kind;
+ if(kind==='pick')return '<div class="picks">'+q.options.map((v,i)=>'<button type="button" aria-pressed="false" data-i="'+i+'">'+v+'</button>').join('')+'</div>';
+ if(kind==='mixed'||kind==='frac')return '<div class="inline">'+(kind==='mixed'?num19('Ціла частина'):'')+frac19(num19('Чисельник'),num19('Знаменник'))+'</div>';
+ const signed=['functions','progressions','vectors','transforms'].includes(mode);
+ const inp=label=>'<span class="single">'+num19(label,kind==='decimal')+(signed?'<button type="button" aria-label="Змінити знак" class="sign">±</button>':'')+'</span>';
+ return '<div class="inline">'+(kind==='xy'?'(':'')+inp(kind==='xy'?'Координата x':'Перше число')+(q.a.length===2?(kind==='ratio'?' : ':' ; ')+inp(kind==='xy'?'Координата y':'Друге число'):'')+(kind==='xy'?')':'')+q.unit+(kind==='decimal'?'<button type="button" class="comma" aria-label="Кома">,</button>':'')+'</div>';
+}
+function next(){
+ if(!pool.length){pool=makePool();if(pool[pool.length-1]===question)pool.reverse()}
+ question=pool.pop();q=problem19(mode,question);picked=null;
+ el('category').textContent=q.part;
+ el('tip').textContent='';
+ board.innerHTML='<h2>'+q.text+'</h2>'+draw19(q)+(q.frac?'<div class="inline given">'+(q.frac[2]||'')+frac19(q.frac[0],q.frac[1])+'</div>':'')+field19();
+ const inputs=board.querySelectorAll('input');
+ inputs.forEach((x,i)=>{if(inputs[i+1])x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inputs[i+1].focus()}}});
+ if(inputs[0]&&window.innerWidth>680)inputs[0].focus({preventScroll:true});
+}
+board.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.i!==undefined){
+  picked=Number(b.dataset.i);board.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+ }else if(b.className==='sign'){
+  const input=b.previousElementSibling;
+  input.value=input.value.startsWith('-')?input.value.slice(1):'-'+input.value;input.focus();
+ }else if(b.className==='comma'){
+  const input=board.querySelector('input');if(!/[,.]/.test(input.value))input.value=(input.value||'0')+',';input.focus();
+ }
+ el('tip').textContent='';
+};
+el('play').onsubmit=e=>{
+ e.preventDefault();if(timer==null)return;if(Date.now()>=deadline)return finish();
+ const warn=s=>el('tip').textContent=s;
+ let v;
+ if(q.kind==='pick'){if(picked===null)return warn('Вибери відповідь.');v=[picked]}
+ else{
+  const s=Array.from(board.querySelectorAll('input'),x=>x.value.trim().replace('−','-').replace(',','.'));
+  if(q.kind==='decimal'){
+   if(!/^(?:\d{1,3}|\d{0,3}\.\d{1,5})$/.test(s[0]))return warn('Введи число з комою або крапкою, до 5 знаків після коми.');
+   v=[Math.round(Number(s[0])*100000)];
+  }else{
+   if(!s.every(n=>/^-?\d{1,7}$/.test(n)))return warn('Заповни поля цілими числами.');
+   v=s.map(Number);
+   if(['mixed','frac'].includes(q.kind)&&v[v.length-1]<=0)return warn('Знаменник має бути додатним.');
+  }
+ }
+ const ok=ok19(q,v);answers.push({i:question,v,ok});if(ok)correct++;
+ updateCounts();el('feedback').className=ok?'good':'bad';
+ el('feedback').textContent=ok?'✓ Правильно!':'Правильна відповідь — '+answer19(q,q.a);
+ next();
+};
+function updateCounts() {
+  byId('right').textContent = correct;
+  byId('wrong').textContent = answers.length - correct;
+}
+
+function tick() {
+  if (timer == null) return;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  byId('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+  byId('bar').value = left;
+  if (!left) finish();
+}
+
+byId('setup').onsubmit = event => {
+  event.preventDefault();
+  if (timer != null || !byId('student').value.trim()) return;
+  filter16=Number(el('variant').value);el('topic').textContent=meta[0];
+  pool = [];
+  answers = [];
+  correct = 0;
+  question = null;
+  byId('feedback').textContent = '';
+  byId('feedback').className = '';
+  show('game');
+  updateCounts();
+  deadline = Date.now() + duration * 1000;
+  attempt = {id:crypto.randomUUID(), name:byId('student').value.trim(),
+    group:byId('group').value.trim(), trainer:mode,  exits:0};
+  away = false;
+  timer = setInterval(tick, 200);
+  recordActivity('start');
+  tick();
+  next();
+};
+
+function finish() {
+  if (timer == null) return;
+  clearInterval(timer);
+  timer = null;
+  const mistakes = answers.filter(row => !row.ok);
+  show('end');
+  byId('summary').textContent = [byId('student').value.trim(), byId('group').value.trim(),
+    byId('topic').textContent, 'Усього відповідей — ' + answers.length].filter(Boolean).join(' · ');
+  byId('finalRight').textContent = correct;
+  byId('finalWrong').textContent = mistakes.length;
+  byId('review').textContent = !answers.length ? 'Спробуй ще раз!' :
+    mistakes.length ? 'Розбір помилок' : 'Усі відповіді правильні!';
+  const list = byId('mistakes');
+  list.replaceChildren();
+  for(const {i,v} of mistakes){
+    const t=problem19(mode,i),item=document.createElement('li');
+    const statement=document.createElement('strong');statement.textContent=t.text;
+    item.append(statement);
+    if(t.art.length||t.frac){
+      const pic=document.createElement('div');pic.className='reviewpic';
+      pic.innerHTML=draw19(t)+(t.frac?(t.frac[2]||'')+frac19(t.frac[0],t.frac[1]):'');item.append(pic);
+    }
+    for(const [tag,text] of [['span','Твоя відповідь — '+answer19(t,v)],['div','Правильно — '+answer19(t,t.a)+'. '+t.why]]){
+      const node=document.createElement(tag);node.textContent=text;item.append(node);
+    }
+    list.append(item);
+  }
+  byId('title').focus();
+  queueResult(byId('student').value.trim(), byId('group').value.trim(),
+    answers.map(({i,v}) => [i,v]));
+}
+
+byId('again').onclick = () => {
+  if (sending || (pending && !confirm('Запис не підтверджено. Почати заново без повторного надсилання?'))) return;
+  pending = null;
+  attempt = null;
+  if (byId('again').textContent === 'До тренування') {
+    location.replace(location.pathname);
+    return;
+  }
+  byId('setup').reset();
+  byId('mistakes').replaceChildren();
+  byId('summary').textContent = '';
+  answers = [];
+  show('intro');
+  byId('student').focus();
+};
+byId('back').onclick = event => {
+  if (timer != null && !confirm('Вийти з тренування? Поточні відповіді буде втрачено.')) event.preventDefault();
+};
+let attempt = null;
+let away = false;
+function recordActivity(phase) {
+  const body = JSON.stringify({...attempt, phase});
+  // У разі закриття сторінки браузер може завершити доставку у фоні.
+  try {
+    if (phase === 'hide' && navigator.sendBeacon && navigator.sendBeacon(endpoint,body)) return;
+  } catch {}
+  fetch(endpoint,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+}
+function visibility(hidden) {
+  if (timer == null || !attempt) return;
+  if (Date.now() >= deadline) return finish();
+  if (hidden && !away) {
+    away = true;
+    attempt.exits++;
+    recordActivity('hide');
+  } else if (!hidden) {
+    away = false;
+    tick();
+  }
+}
+document.addEventListener('visibilitychange',()=>visibility(document.hidden));
+window.addEventListener('pagehide',()=>visibility(true));
+window.addEventListener('pageshow',()=>visibility(document.hidden));
+const endpoint = 'https://script.google.com/macros/s/AKfycbzpJG0-gibmMdB6LP4uTcZqbv5V5N4PAElNUTJLMM0loN_OftICSH5pBerZZaHsZfmy/exec';
+let pending = null;
+let sending = false;
+
+function queueResult(name, group, rows) {
+  const info = attempt || {id:crypto.randomUUID(), exits:0};
+  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: mode,  practiceAnswers: rows});
+  return sendResult();
+}
+
+async function sendResult() {
+  if (!pending || sending) return;
+  sending = true;
+  const status = byId('delivery');
+  status.className = '';
+  status.textContent = 'Надсилаємо результат… Залиш сторінку відкритою.';
+  byId('retry').hidden = true;
+  byId('again').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 40000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: pending,
+      credentials: 'omit',
+      redirect: 'follow',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    });
+    if (!response.ok || (await response.json()).ok !== true) throw Error('Запис не підтверджено');
+    pending = null;
+    status.textContent = '✓ Результат збережено в таблиці вчителя.';
+    status.className = 'good';
+  } catch {
+    status.textContent = 'Запис не підтверджено. Перевір з’єднання та повтори надсилання, не закриваючи сторінку.';
+    status.className = 'bad';
+    byId('retry').hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    sending = false;
+    byId('again').disabled = false;
+  }
+}
+
+byId('retry').onclick = sendResult;
+window.addEventListener('beforeunload', e => {
+  if (pending) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// Окремий тест з вигаданими даними. Звичайне тренування триває 300 секунд.
+if (new URLSearchParams(location.search).get('check') === '1') {
+  byId('intro').hidden = true;
+  byId('check').hidden = false;
+  byId('testSend').onclick = () => {
+    byId('check').hidden = true;
+    show('end');
+    byId('title').textContent = 'Перевірка підключення';
+    el('summary').textContent='ТЕСТ-todecimal · 3 відповіді';
+    el('finalRight').textContent=3;el('finalWrong').textContent=0;
+    el('again').textContent='До тренування';
+    return queueResult('ТЕСТ-todecimal','5-А',(filter16=-1,makePool().slice(0,3)).map(i=>[i,problem19(mode,i).a]));
+  };
+}
+</script></body></html>
