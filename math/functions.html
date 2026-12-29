@@ -64,21 +64,32 @@ li span{display:block;color:#99501e}
 @media(max-height:720px){.running section{padding:12px}.stats div{padding:4px}progress{margin:4px 0}#submit{margin-top:5px}#feedback{margin-top:6px}}
 #board,.reviewpic{text-align:center;color:#18375c;font-weight:bold}
 #board h2{font-size:clamp(18px,4.2vw,23px);line-height:1.42;overflow-wrap:anywhere}
-#board svg,.reviewpic svg{display:block;width:min(100%,335px);max-height:32vh;margin:6px auto}
-.reviewpic svg{max-height:210px}
-.inline{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto;font-size:22px}
-.single{display:inline-flex;flex-direction:column;align-items:center}
-#board input{border:2px solid #92b1eb;text-align:center;font-size:21px;background:#f2f6ff;padding:9px 3px;width:94px;font-weight:bold;color:#163f94}
-#board input[inputmode=decimal]{width:155px}
-.fraction{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;font-size:24px;line-height:1.2;padding:3px}
-.fraction span{padding:3px 5px;color:inherit}
-.fraction span:first-child{border-bottom:2px solid currentColor}
-.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:7px;margin-top:12px}
-#board button{margin:0;background:#eaf1ff;color:#214389;border:2px solid #cfdefb;font-size:17px;padding:10px 7px}
-#board button[aria-pressed=true]{color:white;background:#204bb3;border-color:#16387a}
-#board .sign,#board .comma{font-size:21px;padding:5px;width:55px;margin-top:5px}
-#category{color:#6140ab}
-@media(max-width:500px){.picks{grid-template-columns:1fr}#board button{font-size:16px;padding:8px}#topic{font-size:15px}#board svg{max-height:28vh}}
+#plot svg,.reviewpic svg{display:block;width:100%;max-width:430px;max-height:45vh;margin:0 auto;background:white;user-select:none}
+.reviewpic svg{max-height:300px}
+.active svg{cursor:crosshair;touch-action:manipulation}
+#canvas.big{position:fixed;z-index:5;inset:0;overflow:auto;background:white;display:flex;flex-direction:column;justify-content:safe center;align-items:center;padding:4px}
+#canvas.big #plot{width:100%;overflow:auto}
+#canvas.big svg{width:max(100%,min(68vh,550px));max-width:none;max-height:76vh}#canvas.big #plot.active svg{touch-action:pan-x pan-y}
+#board button{font-size:16px;background:#e5edff;color:#143f82;margin:0;width:auto;padding:10px 13px}
+.tools,.choices,.fields{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0;align-items:center}
+#board .tools button{font-size:14px;padding:9px 10px}
+#board button[aria-pressed=true]{background:#087256;color:white}
+#board button:disabled{opacity:.45;cursor:default}
+#picked{font-size:15px;color:#026148}
+table{border-collapse:collapse;table-layout:fixed;margin:12px auto;width:100%;text-align:center;font-weight:bold}
+th,td{padding:4px 1px;border:1px solid #b3c8e5}
+th{background:#e3efff;width:9%}
+.field{display:inline-flex;flex-direction:column;align-items:center;gap:4px;margin:2px}
+#board input{max-width:100%;width:88px;padding:8px 0;font-size:19px;text-align:center;border:2px solid #82a6ed;color:#103976;background:#f5f8ff}
+#board td input{width:100%;border-radius:6px;font-size:16px}
+#board .sign{padding:4px 11px;font-size:18px}
+#board .choices button{min-width:44px;font-size:17px}
+#topic{font-size:16px}
+#quick{font-size:15px}
+#tip{color:#ac243b}
+#board small{margin:6px 0}
+#board h2{font-size:clamp(17px,4vw,22px)}
+@media(max-width:480px){#board td .field{width:98%;margin:0}#board .tools button{padding:9px 7px}#board table{font-size:14px}#game .row{align-items:center}}
 #game{padding:16px}
 #category{font-size:18px;margin-top:6px}
 #tip{margin-top:8px}
@@ -97,7 +108,7 @@ li span{display:block;color:#99501e}
 </section>
 <section id="intro">
 <h2>Тренування на 5 хвилин</h2>
-<p>Читай графік і працюй із формулою. Одна клітинка відповідає одиниці. Для від’ємної відповіді є кнопка ±.</p><div id="quick">Якщо f(x) = 2x + 1, то f(3) = 7.</div><form id="setup" autocomplete="off"><label for="variant">Підтема</label><select id="variant"><option value="-1">Усі підтеми</option><option value="0">Значення функції</option><option value="1">Читання графіка</option><option value="2">Належність точки</option><option value="3">Нуль функції</option><option value="4">Формула за графіком</option></select><label for="student">Ім’я або код учня</label>
+<p>Читай графіки, заповнюй таблиці й будуй прямі. Для від’ємних чисел використовуй кнопку ±.</p><div id="quick">На координатній площині одна клітинка — одна одиниця. У життєвих задачах дивись на шкали осей.</div><form id="setup" autocomplete="off"><label for="grade">Рівень</label><select id="grade"><option value="all">Усі рівні</option><option value="7">7 клас</option><option value="8">8–9 класи</option></select><label for="variant">Підтема</label><select id="variant"></select><label for="student">Ім’я або код учня</label>
 <input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
 <label for="group">Клас (за бажанням)</label>
 <input id="group" maxlength="12" placeholder="Наприклад, 5-А">
@@ -141,352 +152,312 @@ function show(id) {
   document.body.classList.toggle('running', id === 'game');
 }
 
-const catalog19={
- todecimal:['Зі звичайного дробу в десятковий',16,['Усно','Нескладне письмове ділення']],
- angles:['Кути й трикутники',18,['Види кутів','Трикутники за кутами','Трикутники за сторонами','Третій кут','Суміжні кути','Вертикальні кути','Вимірювання кута']],
- lines:['Промінь, пряма, відрізок',20,['Види фігур','Належність точки','Перетин','Паралельність і перпендикулярність']],
- mixednums:['Мішані числа',14,['У неправильний дріб','У мішане число']],
- ratios:['Пропорції та відношення',15,['Невідомий член пропорції','Скорочення відношення','Пропорційний поділ','Задачі на пропорцію']],
- transversal:['Кути при перетині прямих',16,['Дві прямі','Відповідні кути','Внутрішні різносторонні','Внутрішні односторонні','Визначення пари кутів']],
- identities:['Формули скороченого множення',14,['Різниця квадратів','Квадрат суми','Квадрат різниці','Розкладання на множники']],
- exponents:['Властивості степеня',18,['Добуток степенів','Частка степенів','Степінь степеня','Степінь добутку','Степінь частки','Нульовий показник']],
- functions:['Функція та її графік',15,['Значення функції','Читання графіка','Належність точки','Нуль функції','Формула за графіком']],
- quads:['Чотирикутники та їхні площі',14,['Квадрат','Прямокутник','Паралелограм','Ромб','Трапеція','Види чотирикутників']],
- progressions:['Арифметична й геометрична прогресії',12,['Різниця','Знаменник','Член арифметичної прогресії','Член геометричної прогресії','Сума арифметичної прогресії','Сума геометричної прогресії']],
- counting:['Комбінаторика',12,['Правило добутку','Перестановки','Розміщення','Комбінації','Правило суми']],
- vectors:['Вектори',14,['Координати вектора','Сума','Різниця','Множення на число','Довжина','Скалярний добуток']],
- transforms:['Геометричні перетворення',15,['Осьова симетрія','Центральна симетрія','Паралельне перенесення','Поворот','Гомотетія']]
-};
-function problem19(mode,id){
- const parts=catalog19[mode][2],l=parts.length;
- if(!Number.isInteger(id)||id<0||id>=l*96)throw Error('Завдання');
- let seed=893+id*137;
- function r(lo,hi){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return lo+Math.floor(seed/4294967296*(hi-lo+1))}
- const pick=a=>a[r(0,a.length-1)],gcd=(x,y)=>y?gcd(y,x%y):x;
- const j=Math.floor(id/l),k=id%l, q={part:parts[k],kind:'int',unit:'',art:[],log:''};
- const a=r(2,9),b=r(2,8),c=r(2,6),sg=x=>x<0?'−'+(-x):String(x);
- const point=(x,y)=>'('+sg(x)+'; '+sg(y)+')',pow=x=>String(x).split('').map(n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[n]).join('');
- const sub=x=>String(x).split('').map(n=>'₀₁₂₃₄₅₆₇₈₉'[n]).join('');
- function set(text,res,why,kind='int'){q.text=text;q.a=Array.isArray(res)?res:[res];q.why=why;q.kind=kind}
- function choice(text,answer,list,why){
-  let v=Array.from(new Set([answer,...list]));
-  for(let i=v.length-1;i>0;i--){let z=r(0,i);[v[i],v[z]]=[v[z],v[i]]}
-  q.options=v;set(text,v.indexOf(answer),why,'pick');
- }
- function yes(text,ok,why){choice(text,ok?'Так':'Ні',['Так','Ні'],why)}
- const deg=x=>x+'°';
- if(mode==='todecimal'){
-  const d=pick(k?[8,16,20,25,32,40,50,80,125]:[2,4,5,10,20,100]);
-  let n=r(1,d-1);if(k)while(gcd(n,d)!==1)n--;
-  q.frac=[n,d];set('Запиши десятковим дробом',Math.round(n/d*100000),n+' ÷ '+d+' = '+String(n/d).replace('.',',')+'.','decimal');q.log=n+'/'+d;
- }else if(mode==='angles'){
-  const x=pick([25,30,35,40,45,50,55,60,65,70,75,80,85,95,100,105,110,115,120,125,130,135,140,145,150,155]);
-  if(!k){
-   const v=[r(20,80),90,r(100,160),180][j%4],list=['Гострий','Прямий','Тупий','Розгорнутий'];
-   q.art=['angle',v];q.log=deg(v);choice('Який це кут?',list[j%4],list,deg(v)+' — '+list[j%4].toLowerCase()+' кут.');
-  }else if(k===1||k===3){
-   let A=[r(61,79),90,r(95,115)][j%3],B=r(30,55);if(A+B<95)B=40;
-   let C=180-A-B;q.art=['triangle',A,B,k===3];q.log=[A,B].join('°, ')+'°';
-   if(k===1){let types=['Гострокутний','Прямокутний','Тупокутний'];choice('Визнач вид трикутника за кутами.',types[j%3],types,'Порівняй найбільший кут '+deg(Math.max(A,B,C))+' з 90°.')}
-   else{set('Знайди третій кут.',C,'180° − '+deg(A)+' − '+deg(B)+' = '+deg(C));q.unit='°'}
-  }else if(k===2){
-   let z=a+3,s=[[z,z,z],[z,z,z+2],[z,z+1,z+2]][j%3],types=['Рівносторонній','Рівнобедрений (рівно дві рівні сторони)','Різносторонній'];
-   q.art=['sides',...s];q.log=s.join(', ');choice('Визнач вид трикутника за сторонами.',types[j%3],types,'Кількість різних довжин — '+(j%3+1)+'.');
-  }else if(k===6){
-   let v=10+10*(j%17);q.art=['angle',v,true];q.log=deg(v);set('Визнач величину кута. Одна поділка — 10°.',v,'Від правого променя відлічи '+v/10+' поділок по 10°.');q.unit='°';
-  }else{
-   q.art=['cross',x,k===5?2:1];q.log=deg(x);set('Знайди кут x.',k===5?x:180-x,k===5?'Вертикальні кути рівні.':'Суміжні кути разом становлять 180°.');q.unit='°';
-  }
- }else if(mode==='lines'){
-  const types=['Пряма','Промінь','Відрізок'],key=j%3;
-  if(k===0){
-   q.art=['line',key,null,r(-3,3)];q.log=types[key];choice('Що зображено?',types[key],types,['Пряма необмежена в обидва боки.','Промінь має початок і продовжується в один бік.','Відрізок має два кінці.'][key]);
-  }else if(k===1){
-   const pos=[-1,1,3,4][Math.floor(j/3)%4],ok=pos!==4&&(key===0||pos===1||(key===1&&pos===3));
-   q.art=['line',key,pos,r(-2,2)];q.log='P '+['ліворуч від A','між A і B','праворуч від B','поза прямою'][[-1,1,3,4].indexOf(pos)];
-   yes('Чи належить точка P '+['прямій AB','променю AB','відрізку AB'][key]+'?',ok,['Перевір, чи лежить P на прямій через A та B.','Промінь іде від A через B і далі.','Відрізок обмежений точками A та B.'][key]);
-  }else if(k===2){
-   const v=j%6; q.art=['intersect',v,r(-1,1)];q.log='Варіант '+(v+1);
-   yes('Чи перетинаються '+['відрізки','відрізки','промені','промені','прямі','прямі'][v]+' AB і CD?',v%2===0,['Перевір, чи точка перетину лежить на обох відрізках.','Урахуй напрямки обох променів.','Різні паралельні прямі не перетинаються.'][Math.floor(v/2)]);
-  }else{
-   const l=['Паралельні','Перпендикулярні','Перетинаються не під прямим кутом'];q.art=['relation',key,r(-2,2)];q.log=l[key];choice('Як розташовані прямі?',l[key],l,['Вони не перетинаються.','Між прямими кут 90°.','Вони мають спільну точку, кут не дорівнює 90°.'][key]);
-  }
- }else if(mode==='mixednums'){
-  let d=r(2,12),n=r(1,d-1);while(gcd(n,d)>1)n--;
-  let num=a*d+n;
-  q.frac=k?[num,d]:[n,d,a];q.log=k?num+'/'+d:a+' '+n+'/'+d;
-  set(k?'Запиши мішаним числом.':'Запиши неправильним дробом.',k?[a,n,d]:[num,d],a+' × '+d+' + '+n+' = '+num+'. Знаменник залишається '+d+'.',k?'mixed':'frac');
- }else if(mode==='ratios'){
-  let g=gcd(a,b),x=a/g,y=b/g;
-  if(k===0){let nums=[a,b,a*c,b*c],pos=j%4,val=nums[pos];nums[pos]='x';set(nums[0]+' : '+nums[1]+' = '+nums[2]+' : '+nums[3],val,'Добуток крайніх членів дорівнює добутку середніх. '+a+' × '+b*c+' = '+b+' × '+a*c+'.')}
-  if(k===1)set('Скороти відношення '+a*c+' : '+b*c+' до найпростіших чисел.',[x,y],'Поділи обидва числа на '+g*c+'.','ratio');
-  if(k===2)set('Поділи '+(x+y)*c+' у відношенні '+x+' : '+y+'. Запиши частини в цьому порядку.',[x*c,y*c],'Одна частка дорівнює '+(x+y)*c+' ÷ ('+x+' + '+y+') = '+c+'.','pair');
-  if(k===3)set(a+' зош. коштують '+a*c+' грн. Скільки гривень коштують '+(a+b)+' таких зошитів?',(a+b)*c,'Ціна одного зошита — '+c+' грн. Помнож її на '+(a+b)+'.');
- }else if(mode==='transversal'){
-  const x=r(40,72),v=k===4?j%3:k-1;
-  if(!k){let y=j%2?2:1;q.art=['cross',x,y];q.log=deg(x)+(y===2?' вертикальний':' суміжний');set('Знайди кут x.',y===2?x:180-x,y===2?'Вертикальні кути рівні.':'Відніми від 180° відомий кут.');q.unit='°'}
+const units23=[
+ ['Читання й побудова точок',[1,2,3,4,5,6,7,8]],
+ ['Функція за формулою',[9,10,11,14,16]],
+ ['Читання графіка',[17,18,19,20,21,22,23,24,25,26,27,28,29,30]],
+ ['Коефіцієнти k та b',[31,32]],
+ ['Побудова на площині',[39,40,41,42,43,44,45]],
+ ['Повсякденні задачі',[46,47,48,49,50,51,52]]
+];
+function gen23(mode,id){
+ const t=id%100,j=Math.floor(id/100)-100,part=units23.findIndex(a=>a[1].includes(t));
+ if(!Number.isInteger(id)||j<0||j>=48||part<0||mode!==(part===0?'coordinates':'functions'))throw Error('Завдання');
+ let seed=id*7817+431;
+ const r=(a,b)=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return a+Math.floor(seed/4294967296*(b-a+1))};
+ const pick=xs=>xs[r(0,xs.length-1)],range=n=>Array.from({length:n},(_,i)=>i);
+ function mix(a){for(let i=a.length-1;i>0;i--){let j=r(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+ const s=x=>String(x).replace('-','−'),pt=([x,y])=>'('+s(x)+'; '+s(y)+')',add=x=>x>0?' + '+x:x<0?' − '+(-x):'',rule=(k,b)=>(k===0?'':k===1?'x':k===-1?'−x':s(k)+'x')+(k?add(b):s(b));
+ const q={t,part:units23[part][0],kind:'number',paths:[],dots:[],lines:[],a:[],grid:true,unit:'',labels:[],why:''};
+ const nz=()=>pick([-5,-4,-3,-2,-1,1,2,3,4,5]);
+ const names=mix(Array.from('ABCDKMNPRST'));
+ const mark=(x,y)=>q.dots.push([x,y,names[q.dots.length]]);
+ const dotset=list=>{mix(list).forEach(p=>mark(...p));q.kind='select'};
+ const xy=p=>{q.labels=['x','y'];q.a=p};
+ function opts(a,others){q.kind='pick';q.options=mix([...new Set([a,...others])]);q.a=[q.options.indexOf(a)]}
+ const x=nz(),y=nz(),m=pick([-3,-2,-1,1,2,3]),b=r(-5,5),h=r(-2,2),k=r(2,4);
+ if(t<=3){
+  if(t===2){q.text='Познач точку '+names[0]+pt([x,y])+'.';q.kind='points';q.a=[x,y]}
   else{
-   const types=['Відповідні','Внутрішні різносторонні','Внутрішні односторонні'];
-   q.art=['trans',x,v,k===4];q.log=types[v]+' '+(k===4?'':deg(x));
-   const why=['Однакове положення при двох перетинах.','Між прямими по різні боки січної.','Між прямими з одного боку січної.'][v];
-   if(k===4)choice('Як називають виділену пару кутів?',types[v],types,why);
-   else{set('a ∥ b. Знайди кут x.',v===2?180-x:x,why+(v===2?' Сума кутів 180°.':' Кути рівні.'));q.unit='°'}
+   mark(x,y);
+   if(t===1){q.text='Запиши координати точки '+names[0]+'.';xy([x,y])}
+   else{q.text='У якій чверті лежить точка '+names[0]+'?';let list=['I','II','III','IV'];opts(list[x>0?(y>0?0:3):(y>0?1:2)],list)}
   }
- }else if(mode==='identities'){
-  const m=r(1,5),n=r(1,10),u=(m===1?'':m)+'x',p=(m===1?'':m*m)+'x²',z=2*m*n+'x';
-  const plus='('+u+' + '+n+')',minus='('+u+' − '+n+')',sq=[p+' − '+n*n,p+' + '+z+' + '+n*n,p+' − '+z+' + '+n*n],f=[minus+plus,plus+'²',minus+'²'],i=k===3?j%3:k;
-  choice((k===3?'Розклади на множники. ':'Розкрий дужки. ')+(k===3?sq[i]:f[i]),k===3?f[i]:sq[i],k===3?[...f,'('+u+' + '+(n+1)+')²']:[...sq,p+' + '+n*n],['(a − b)(a + b) = a² − b²','(a + b)² = a² + 2ab + b²','(a − b)² = a² − 2ab + b²'][i]);
- }else if(mode==='exponents'){
-  const m=a+b;
-  let s=['x'+pow(a)+' · x'+pow(b),'x'+pow(m)+' : x'+pow(b),'(x'+pow(a)+')'+pow(c),'('+a+'x)'+pow(c),'(x : '+b+')'+pow(c),a+'⁰'][k];
-  if(k<3)set(s+' = xⁿ. Знайди n, якщо x > 1.',[m,a,a*c][k],['Додай показники.','Відніми показники.','Перемнож показники.'][k]);
-  else if(k<5){let op=k===3?' · ':' : ',u=k===3?String(a):'x',v=k===3?'x':String(b),z=pow(c);
-   choice('Застосуй правило. '+s,u+z+op+v+z,[u+op+v+z,u+z+op+v,u+z+op+v+z],'Піднеси до степеня обидві частини виразу.')}
-  else set('Обчисли '+(j%2?'('+a+' + '+b+')⁰':s),1,'Ненульове число в нульовому степені дорівнює 1.');
- }else if(mode==='functions'){
-  const m=pick([-2,-1,1,2]),n=r(-3,3);
-  const f=(t,z)=>(t===1?'':t===-1?'−':sg(t))+'x'+(z>0?' + '+z:z<0?' − '+(-z):'');
-  let x=r(-3,3);if(Math.abs(m*x+n)>5)x=-Math.sign(n*m);
-  const y=m*x+n,rule=f(m,n);
-  if(k===0){
-   if(j%3===0)set('f(x) = x² − '+a+'. Знайди f('+sg(x)+').',x*x-a,'Піднеси '+sg(x)+' до квадрата й відніми '+a+'.');
-   else set('f(x) = '+rule+'. Знайди f('+sg(x)+').',y,'Підстав x = '+sg(x)+' у формулу.');
-  }
-  if(k===1||k===4){q.art=['plot',m,n];q.log='y = '+rule;
-   if(k===1)set('За графіком знайди f('+sg(x)+').',y,'На прямій y = '+rule+' знайди точку '+point(x,y)+'.');
-   else choice('Яка формула відповідає графіку?','y = '+rule,[f(m,n),f(-m,n),f(m,n+1),f(-m,n-1)].map(v=>'y = '+v),'Нахил — '+sg(m)+', перетин з віссю y — '+sg(n)+'.');
-  }
-  if(k===2)yes('Чи лежить A'+point(x,y+j%2)+' на графіку y = '+rule+'?',j%2===0,'Для x = '+sg(x)+' отримаємо y = '+sg(y)+'.');
-  if(k===3)set('Знайди нуль функції y = '+f(m,-m*x)+'.',x,'Прирівняй вираз до нуля та знайди x.');
- }else if(mode==='quads'){
-  const kind=k===5?j%5:k;
-  const sides=[[a],[a+b,b],[a+c,c],[2*a,2*b+(a===b?2:0)],[a+2*b,a,2*c]][kind];
-  const [u,v,h]=sides,types=catalog19.quads[2].slice(0,5);
-  q.art=['quad',kind,sides,k===5];q.log=types[kind]+' '+sides.join(', ');
-  if(k===5)choice('Вибери найточнішу назву фігури.',types[kind],types,['Усі сторони рівні й усі кути прямі.','Чотири прямі кути, сусідні сторони різні.','Протилежні сторони попарно паралельні.','Усі сторони рівні, кути не прямі.','Лише одна пара паралельних сторін.'][kind]);
+  q.why='Від початку координат рухайся на '+Math.abs(x)+(x>0?' праворуч':' ліворуч')+', потім на '+Math.abs(y)+(y>0?' вгору.':' вниз.');
+ }else if(t<=6){
+  const which=j%4,sx=[1,-1,-1,1][which],sy=which<2?1:-1;
+  let pts=[[sx*r(1,2),sy*r(1,2)],[sx*r(4,5),sy*r(4,5)],[-sx*4,sy*3],[sx*3,-sy*4],[-sx*3,-sy*2]];
+  if(t===4){pts.push([-sx*5,0]);q.text='Познач усі точки '+['I','II','III','IV'][which]+' чверті.';q.why='Тут x '+(sx>0?'>':'<')+' 0, y '+(sy>0?'>':'<')+' 0. Точки на осях не належать чвертям.'}
   else{
-   const data=['Сторона '+u+' см.','Сторони '+u+' і '+v+' см.','Основа '+u+' см, висота '+v+' см.','Діагоналі '+u+' і '+v+' см.','Основи '+u+' і '+v+' см, висота '+h+' см.'][kind];
-   set(data+' Знайди площу.',[u*u,u*v,u*v,u*v/2,(u+v)*h/2][kind],['S = a²','S = ab','S = ah','S = d₁d₂ ÷ 2','S = (a + b)h ÷ 2'][kind]);q.unit='см²';
+   pts=[[r(2,5),0],[-r(2,5),0],[0,r(2,5)],[0,-r(2,5)],[sx*4,sy*3],[-sx*4,-sy*3]];
+   q.text='Познач усі точки на осі '+(t===5?'абсцис Ox.':'ординат Oy.');q.why=t===5?'На осі Ox координата y дорівнює нулю.':'На осі Oy координата x дорівнює нулю.';
   }
- }else if(mode==='progressions'){
-  const geo=k%2===1,d=geo?2+j%2:(j%4===0?-1:1)*c,n=geo?r(3,6):r(4,10);
-  const seq=Array.from({length:n},(_,i)=>geo?a*d**i:a+i*d);
-  if(k<2)set('Знайди '+(geo?'знаменник':'різницю')+'. '+seq.slice(0,3).map(sg).join(', ')+', …',d,geo?'Поділи другий член на перший.':'Від другого члена відніми перший.');
-  else{
-   const letter=geo?'b':'a',prompt=letter+'₁ = '+a+', '+(geo?'q':'d')+' = '+sg(d)+'. Знайди '+(k<4?letter:'S')+sub(n)+'.';
-   set(prompt,k<4?seq[n-1]:seq.reduce((s,z)=>s+z,0),['','','aₙ = a₁ + (n − 1)d','bₙ = b₁ · qⁿ⁻¹','Sₙ = n(a₁ + aₙ) ÷ 2','Sₙ = b₁(qⁿ − 1) ÷ (q − 1)'][k]);
+  dotset(pts);q.a=q.dots.map(([u,v],i)=>(t===4?u*sx>0&&v*sy>0:t===5?v===0:u===0)?i:-1).filter(i=>i>=0);
+ }else if(t<=8){
+  const us=mix([-5,-3,-1,1,3,5]),vs=mix([-5,-3,-1,1,3,5]),i=r(0,5);
+  dotset(us.map((u,k)=>[u,vs[k]]));q.a=[i];q.single=true;q.text='Знайди точку, '+(t===7?'абсциса':'ордината')+' якої дорівнює '+s(q.dots[i][t-7])+'.';q.why=(t===7?'Абсциса — перша':'Ордината — друга')+' координата. '+q.dots[i][2]+pt(q.dots[i])+'.';
+ }else if(t<=16){
+  q.grid=false;const z=m*x+b,fx=rule(m,b);
+  if(t===9){q.text='y = '+fx+'. Знайди y, якщо x = '+s(x)+'.';q.a=[z]}
+  if(t===10){q.text='y = '+fx+'. Знайди x, якщо y = '+s(z)+'.';q.a=[x]}
+  if(t===11){q.text='f(x) = x²'+add(b)+'. Обчисли f('+s(x)+').';q.a=[x*x+b]}
+  if(t===14){const yes=j%2===0;q.text='Чи належить точка '+names[0]+pt([x,z+(yes?0:pick([-2,-1,1,2]))])+' графіку y = '+fx+'?';opts(yes?'Так':'Ні',['Так','Ні'])}
+  q.why=t===11?'('+s(x)+')²'+add(b)+' = '+s(q.a[0])+'.':t===10?'Від y відніми вільний член і поділи на коефіцієнт при x. ('+s(z)+' − ('+s(b)+')) : ('+s(m)+') = '+s(x)+'.':s(m)+' · ('+s(x)+')'+add(b)+' = '+s(z)+'.';
+  if(t===16){q.table=range(5).map(i=>h-2+i);q.kind='table';q.a=q.table.map(u=>u*m+b);q.text='Заповни таблицю для y = '+fx+'.';q.why='Підстав кожне x у формулу. Наприклад, для x = '+s(q.table[0])+' маємо y = '+s(q.a[0])+'.'}
+ }else if(t===17||t===18||t===19||t===20||t===44){
+  const sign=pick([-1,1]),type=j%3;
+  const f=u=>sign*(t===20&&j%4===3?u*u+1:[u*u-1,u*u,Math.abs(u)-1][type]);
+  const radi=type===2?3:2,vals=range(2*radi+1).map(i=>i-radi);
+  const points=range(radi*40+1).map(i=>{let u=i/20-radi;return [u+h,f(u)]});
+  q.paths=[points];q.ends=[true,true];
+  const w=pick(vals),target=t===18?f(w):0,roots=vals.filter(u=>f(u)===target).map(u=>u+h);
+  if(t===17){q.text='Знайди f('+s(w+h)+') за графіком.';q.a=[f(w)];q.why='Від x = '+s(w+h)+' проведи вертикаль до графіка. Зчитай y.'}
+  if(t===18||t===19){q.target=target;q.text=t===18?'Для яких x значення y дорівнює '+s(target)+'?':'Знайди всі нулі функції.';q.a=roots;q.kind='set';q.why='Знайди всі перетини з прямою y = '+s(target)+' та запиши їхні абсциси.'}
+  if(t===20&&j%4===2){q.paths=[[[-5,-2],[-3,2],[-1,-2],[3,2]]];roots.splice(0,roots.length,-4,-2,1)}
+  if(t===20){q.text='Скільки нулів має функція?';q.a=[roots.length];q.why='Порахуй спільні точки графіка та осі Ox.'}
+  if(t===44){q.text='Познач на осі Ox усі нулі функції.';q.a=roots.flatMap(u=>[u,0]);q.kind='points';q.why='У кожному нулі функції y = 0.'}
+ }else if(t>=21&&t<=26){
+  const lo=-r(3,5),hi=r(3,5),bottom=-r(2,5),top=r(2,5),up=j%2===0;
+  const left=t===21?j%4<2:t===22?j%3!==0:true,right=t===21?j%2===0:t===22?j%2===0:true;
+  const turn=t!==22;
+  q.paths=[turn?[[lo,up?bottom:top],[h,up?top:bottom],[hi,r(-1,1)]]:[[lo,bottom],[hi,top]]];
+  q.ends=[left,right];
+  const interval=(u,v,l=true,r=true)=>(l?'[':'(')+s(u)+'; '+s(v)+(r?']':')');
+  if(t===21||t===22){
+   const dom=t===21,L=dom?lo:bottom,R=dom?hi:top;
+   q.text=dom?'Вибери область визначення D(f).':'Вибери область значень E(f).';
+   opts(interval(L,R,left,right),[interval(L,R,!left,right),interval(L,R,left,!right),interval(L+1,R,left,right)]);
+   q.why='Зчитай межі вздовж осі '+(dom?'Ox':'Oy')+'. Зафарбована точка входить у проміжок, порожня — ні.';
   }
- }else if(mode==='counting'){
-  const n=a+1,p=j%2?3:2;
-  if(k===0)set('Є '+a+' видів соку та '+b+' видів печива. Скільки способів вибрати один сік і одне печиво?',a*b,'Для кожного соку є '+b+' варіантів печива. '+a+' × '+b+'.');
-  if(k===1){let n=3+j%4;set('Скількома способами можна розставити в ряд '+n+' різних '+['книжок','кубиків','листівок','олівців'][Math.floor(j/4)%4]+'?',Array.from({length:n},(_,i)=>i+1).reduce((x,y)=>x*y,1),'Перемнож числа від 1 до '+n+' включно.')}
-  if(k===2)set('У змаганні '+n+' учасників. Скільки варіантів розподілу перших '+p+' місць без нічиїх?',n*(n-1)*(p===3?n-2:1),'Порядок важливий. '+Array.from({length:p},(_,i)=>n-i).join(' × ')+'.');
-  if(k===3)set('Із групи у '+n+' осіб обирають '+p+' для команди. Скільки різних команд можливі?',n*(n-1)*(p===3?n-2:1)/(p===3?6:2),'Порядок неважливий. Кількість упорядкованих виборів поділи на '+(p===3?6:2)+'.');
-  if(k===4)set('Є '+a+' різних ручок і '+b+' різних олівців. Скільки способів вибрати один предмет?',a+b,'Обирають ручку або олівець. Додай кількості.');
- }else if(mode==='vectors'){
-  let x=r(-4,4),y=r(-4,4),u=r(-4,4),v=r(-4,4);
-  if(x===u&&y===v)u=x===4?3:x+1;
-  if(k===0){q.art=['vector',x,y,u,v];set('A'+point(x,y)+', B'+point(u,v)+'. Знайди координати вектора AB.',[u-x,v-y],'Від координат кінця відніми координати початку.','xy')}
-  if(k===1||k===2){let z=k===1?1:-1;set('a = '+point(x,y)+', b = '+point(u,v)+'. Знайди a '+(z>0?'+':'−')+' b.',[x+z*u,y+z*v],'Виконай дію окремо для кожної координати.','xy')}
-  if(k===3){const z=j%2?-c:c;set('a = '+point(x,y)+'. Знайди '+sg(z)+'a.',[z*x,z*y],'Помнож кожну координату на '+sg(z)+'.','xy')}
-  if(k===4){let [a,b,d]=pick([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]]);if(j%2)[a,b]=[b,a];set('Знайди довжину вектора '+point(j%3?a:-a,j%4?-b:b)+'.',d,'Довжина дорівнює квадратному кореню із суми квадратів координат.')}
-  if(k===5)set('a = '+point(x,y)+', b = '+point(u,v)+'. Знайди a · b.',x*u+y*v,'Перемнож відповідні координати й додай добутки.');
- }else if(mode==='transforms'){
-  let x=pick([-4,-3,-2,-1,1,2,3,4]),y=pick([-4,-3,-2,-1,1,2,3,4]),u=r(-3,3),v=r(-3,3);
-  if(!u&&!v)u=1;
-  if(k===4){x=Math.sign(x)*r(1,2);y=Math.sign(y)*r(1,2)}
-  q.art=['point',x,y];
-  const p='A'+point(x,y)+'. ',z=j%2;
-  const what=[z?'Симетрія відносно осі y':'Симетрія відносно осі x','Симетрія відносно початку координат','Перенесення на вектор '+point(u,v),'Поворот навколо початку координат на 90° '+(z?'за годинниковою стрілкою':'проти годинникової стрілки'),'Гомотетія з центром у початку координат і коефіцієнтом '+(z?-2:2)][k];
-  set(p+what+'. Знайди A′.',[z?[-x,y]:[x,-y],[-x,-y],[x+u,y+v],z?[y,-x]:[-y,x],[(z?-2:2)*x,(z?-2:2)*y]][k],[z?'Зміни знак x.':'Зміни знак y.','Зміни обидва знаки.','Додай координати вектора до координат точки.',z?'(x; y) → (y; −x)':'(x; y) → (−y; x)','Помнож обидві координати на коефіцієнт.'][k],'xy');
+  if(t===23||t===24){q.text='Знайди '+(t===23?'найбільше':'найменше')+' значення функції.';q.a=[t===23?top:bottom];q.why='Зчитай координату y '+(t===23?'найвищої':'найнижчої')+' точки.'}
+  if(t===25||t===26){
+   const rise=t===25;q.text='На якому найбільшому проміжку функція '+(rise?'зростає':'спадає')+'?';
+   const first=interval(lo,h),last=interval(h,hi);
+   opts(rise===up?first:last,[first,last,interval(lo,hi),interval(lo+1,hi)]);
+   q.why='Рухайся зліва направо. На потрібній ділянці графік іде '+(rise?'вгору.':'вниз.');
+  }
+ }else if(t===27||t===28){
+  const lo=-r(3,5),hi=r(3,5),p=t===27,up=j%2===0;
+  q.paths=[[[lo,up?-k:k],[h,0],[hi,up?k:-k]]];q.ends=[true,true];
+  const l='['+s(lo)+'; '+s(h)+')',u='('+s(h)+'; '+s(hi)+']';
+  q.text='Вибери всі x, для яких f(x) '+(p?'>':'<')+' 0.';
+  opts(p===up?u:l,[l,u,l.replace(')',']'),u.replace('(','[')]);
+  q.why='Бери частину графіка '+(p?'вище':'нижче')+' осі Ox. Нуль функції не входить у відповідь.';
+ }else if(t===29){
+  q.lines=[[m,b]];q.text='Знайди координати перетину графіка з віссю Oy.';xy([0,b]);q.why='У точці перетину з Oy завжди x = 0.';
+ }else if(t===30){
+  const g=pick([-1,1]);q.lines=[[g,h]];dotset([-3,-1,1,3].map((u,i)=>[u,g*u+h+(i%2? (g*u+h>=0?-2:2):0)]));
+  q.a=q.dots.map(([x,y],i)=>g*x+h===y?i:-1).filter(i=>i>=0);
+  q.text='Познач усі підписані точки на графіку функції.';q.why='Шукай точки, центри яких лежать на синій прямій.';
+ }else if(t===31||t===32){
+  q.grid=false;const M=(j%2?-1:1)*r(1,12),B=r(-12,12);
+  q.text='У формулі y = '+rule(M,B)+' знайди коефіцієнт '+(t===31?'k':'b')+'.';q.a=[t===31?M:B];q.why='У записі y = kx + b число k множимо на x, а b — вільний член.';
+ }else if(t>=39&&t<=42){
+  let M=[r(1,3),-r(1,3),0,m][t-39],B=t===42?0:pick([-4,-3,-2,-1,1,2,3,4]);
+  q.text='Побудуй графік y = '+rule(M,B)+'.';q.kind='line';q.model=[M,B];
+  let u=B*M>0?-1:1;
+  q.a=[0,B,u,M*u+B];q.why='Підійдуть будь-які дві різні точки, що задовольняють рівність. Один із варіантів — '+pt(q.a)+' і '+pt(q.a.slice(2))+'.';
+ }else if(t===43){
+  const M=pick([-2,-1,1,2]),B=r(-1,1);q.table=[-2,-1,0,1,2];q.ys=q.table.map(u=>M*u+B);
+  q.text='Побудуй пряму за таблицею. Познач усі п’ять точок.';q.kind='points';q.model=[M,B];q.a=q.table.flatMap((u,i)=>[u,q.ys[i]]);q.why='Стовпець таблиці задає пару (x; y). Через ці точки проходить пряма y = '+rule(M,B)+'.';
+ }else if(t===45){
+  const z=r(-3,3);q.lines=[[1,z-h],[-1,z+h]];q.text='Познач спільну точку двох прямих.';q.kind='points';q.a=[h,z];q.why='У цій точці обидві функції мають однакове значення.';
+ }else{
+  q.life=true;let data=[],unit='',scale=1,step=1,caption='',at=r(2,5),out;
+  if(t===46){data=[2,3,5,6,5,3,2].map((y,i)=>[i,y]);at=r(2,4);data[3][1]=4;data[at][1]=7;
+   scale=2+r(0,2);step=3;caption='Температура, °C';q.text='О котрій годині було найтепліше за показаний час?';out=at*step;unit='год';q.why='Знайди найвищу точку й прочитай час на горизонтальній осі.'}
+  if(t===47){let a=r(1,3),d=r(1,3);data=[[0,0],[a,3],[a+d,3],[7,6]];scale=4;step=pick([5,10,15]);caption='Шлях, км';q.text='Скільки хвилин велосипедист відпочивав?';out=d*step;unit='хв';q.why='Під час зупинки шлях не змінюється. Відніми час початку зупинки від часу її завершення.'}
+  if(t===48){let init=r(0,1);scale=pick([50,100,150,200]);data=[[0,init],[6,6+init]];caption='Вода, л';q.text='Скільки літрів води було в басейні через '+at+' год?';out=(at+init)*scale;unit='л';q.why='Знайди заданий час і прочитай об’єм на вертикальній осі.'}
+  if(t===49){scale=pick([20,30,40,50]);data=[[0,0],[2,2],[3,2],[7,6]];let end=r(4,7);caption='Шлях, км';q.text='Скільки кілометрів авто проїхало за перші '+end+' год?';out=(end-1)*scale;unit='км';q.why='Зчитай значення шляху в кінці вказаного проміжку.'}
+  if(t===50){scale=pick([10,15,20,25]);const init=r(1,2);data=[[0,init],[5,init+5]];caption='Вартість, грн';q.text='Скільки гривень коштує поїздка на '+at+' км з урахуванням посадки?';out=(init+at)*scale;unit='грн';q.why='Вартість посадки вже враховано на графіку.'}
+  if(t===51){at=r(1,5);scale=10;data=[[0,10],[at,5],[7,1]];caption='Заряд, %';q.text='Через скільки годин залишилося 50% заряду?';out=at;unit='год';q.why='Від поділки 50% проведи горизонталь до графіка. Зчитай час.'}
+  if(t===52){at=r(2,4);scale=2;step=pick([10,15,20]);data=[[0,0],[at,4],[6,7]];q.paths.push([[0,7],[at,4],[6,0]]);caption='Відстань від старту, км';q.text='Двоє туристів ідуть назустріч однією дорогою. Через скільки хвилин вони зустрілися?';unit='хв';out=step*at;q.why='Точка перетину графіків відповідає зустрічі. Зчитай час на осі внизу.'}
+  q.paths.push(data);q.caption=caption;q.horizontal=t===50?'Відстань, км':t===47||t===52?'Час, хв':'Час, год';q.scale=scale;q.step=step;q.unit=unit;q.a=[out];
  }
  return q;
 }
-function ok19(q,v){
- if(!Array.isArray(v)||v.length!==q.a.length||!v.every(n=>Number.isInteger(n)&&Math.abs(n)<=99999999))throw Error('Формат');
- if(q.kind==='pick'&&!q.options[v[0]])throw Error('Вибір');
- if(q.kind==='frac')return v[1]>0&&v[0]*q.a[1]===v[1]*q.a[0];
- if(q.kind==='mixed')return v[0]===q.a[0]&&v[1]>0&&v[1]<v[2]&&v[1]*q.a[2]===q.a[1]*v[2];
- return q.a.every((n,i)=>n===v[i]);
+function check23(q,v){
+ if(!Array.isArray(v)||!v.length||v.length>16||v.some(x=>!Number.isInteger(x)||Math.abs(x)>99999))throw Error('Числа');
+ if(q.kind==='pick'&&(v.length!==1||!q.options[v[0]]))throw Error('Вибір');
+ if(q.kind==='select'&&v.some(i=>!q.dots[i]))throw Error('Точки');
+ if(q.kind==='line'||q.kind==='points'){
+  if(v.length%2||v.some(x=>Math.abs(x)>6))throw Error('Координати');
+  const pairs=z=>Array.from({length:z.length/2},(_,i)=>z.slice(i*2,i*2+2).join(',')).sort().join(';');
+  if(q.kind==='points')return pairs(q.a)===pairs(v);
+  return v.length===4&&v[0]!==v[2]&&[0,2].every(i=>q.model[0]*v[i]+q.model[1]===v[i+1]);
+ }
+ if(q.a.length!==v.length)return false;
+ if(['select','set'].includes(q.kind))return q.a.every(n=>v.includes(n));
+ return q.a.every((x,i)=>x===v[i]);
 }
-function answer19(q,v){
+function fmt23(q,v){
  if(q.kind==='pick')return q.options[v[0]];
- if(q.kind==='decimal')return String(v[0]/100000).replace('.',',');
- if(q.kind==='frac'||q.kind==='mixed')return (v.length===3?v[0]+' ':'')+v.slice(-2).join('/');
- if(q.kind==='xy')return '('+v.join('; ')+')';
- return v.join(q.kind==='ratio'?' : ':'; ')+q.unit;
+ if(q.kind==='select')return v.map(i=>q.dots[i][2]).join(', ');
+ if(q.kind==='line'||q.kind==='points'||q.labels.length)return Array.from({length:v.length/2},(_,i)=>'('+v[2*i]+'; '+v[2*i+1]+')').join(', ');
+ return v.join('; ')+(q.unit?' '+q.unit:'');
 }
 
-function draw19(q){
- const [type,a,b,c,d]=q.art;if(!type)return '';
- let W=340,H=188,s='';
- const blue='#234e95',red='#b33554',green='#087469',rad=Math.PI/180;
- function line(x,y,u,v,end='',color=blue,style=''){s+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="2.6" '+(end?'marker-end="url(#arrow)" ':'')+(end===2?'marker-start="url(#arrow)" ':'')+style+'/>'}
- function text(x,y,label,color=blue,size=16){s+='<text x="'+x+'" y="'+(y+size*.33)+'" font-size="'+size+'" text-anchor="middle" fill="'+color+'" stroke="#fff" stroke-width="3" paint-order="stroke">'+label+'</text>'}
- function dot(x,y,v,dx=0,dy=-16,color=blue){s+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+color+'"/>';if(v)text(x+dx,y+dy,v,color)}
- function polygon(p){s+='<polygon points="'+p.map(e=>e.join(',')).join(' ')+'" fill="#e4efff" stroke="'+blue+'" stroke-width="2.6"/>'}
- const pt=(x,y,t,r)=>[x+r*Math.cos(rad*t),y-r*Math.sin(rad*t)];
- function wedge(x,y,start,end,v,color=red,dist=48){
-  const steps=Array.from({length:25},(_,i)=>pt(x,y,start+(end-start)*i/24,30));
-  s+='<polygon points="'+[[x,y],...steps].map(e=>e.join(',')).join(' ')+'" fill="'+color+'" opacity=".20"/>';
-  text(...pt(x,y,(start+end)/2,dist),v,color,15)
- }
- if(type==='angle'){
-  const x=170,y=160;
-  if(b)for(let t=0;t<=180;t+=10)line(...pt(x,y,t,118),...pt(x,y,t,t%30?126:133),'','#8399c0');
-  line(x,y,316,y,1);line(x,y,...pt(x,y,a,140),1);wedge(x,y,0,a,'?');dot(x,y);
- }
- if(type==='triangle'||type==='sides'){
-  let xx,yy;
-  if(type==='triangle'){
-   let side=Math.sin(b*rad)/Math.sin((180-a-b)*rad);xx=side*Math.cos(a*rad);yy=side*Math.sin(a*rad);
-  }else{xx=(a*a+c*c-b*b)/(2*c*c);yy=Math.sqrt((a/c)**2-xx*xx)}
-  const scale=Math.min(216/(Math.max(1,xx)-Math.min(0,xx)),114/yy),left=170-(Math.max(1,xx)+Math.min(0,xx))*scale/2;
-  const X=left+scale*xx,Y=148-scale*yy,R=left+scale;
-  polygon([[left,148],[R,148],[X,Y]]);
-  if(type==='triangle'){text(left,167,a+'°');text(R,167,b+'°');text(X,Y-17,c?'?':(180-a-b)+'°',red)}
-  else{text((X+left)/2-17,(Y+148)/2,a);text((X+R)/2+17,(Y+148)/2,b);text((left+R)/2,166,c)}
- }
- if(type==='cross'){
-  line(14,94,326,94);const len=Math.min(138,82/Math.sin(rad*a));
-  line(...pt(170,94,a+180,len),...pt(170,94,a,len));
-  wedge(170,94,0,a,a+'°',green,59);wedge(170,94,b===2?180:a,b===2?180+a:180,'x',red,51)
- }
- if(type==='trans'){
-  H=252;const x=170+50/Math.tan(a*rad),u=340-x;
-  line(12,76,328,76);line(12,176,328,176);text(19,59,'a');text(19,159,'b');
-  line(...pt(u,176,a+180,76),...pt(x,76,a,76));
-  wedge(x,76,b?180:0,b?180+a:a,c?'1':a+'°',green,48);
-  wedge(u,176,b===2?a:0,b===2?180:a,c?'2':'x',red,47)
- }
- if(type==='line'){
-  const Y=x=>94+(x-170)*c/9;
-  let x=a?92:16,u=a===2?248:324;line(x,Y(x),u,Y(u),a===0?2:a===1?1:0);
-  if(b!==null){dot(92,Y(92),'A');dot(248,Y(248),'B');let p=b===4?170:92+78*b*.8+(b===3?26:0);dot(p,Y(p)+(b===4?48:0),'P',0,17,red)}
-  else if(a){dot(x,Y(x));if(a===2)dot(u,Y(u))}
- }
- if(type==='intersect'){
-  const ar=Math.floor(a/2),X=170+b*22;
-  if(a===5){line(28,58,312,58,2);line(28,133,312,133,2);dot(78,58,'A');dot(252,58,'B');dot(78,133,'C');dot(252,133,'D')}
-  else{
-   const end=a===1?X-40:258;
-   line(70,94,a===3?14:ar?322:end,94,ar);dot(70,94,'A');dot(a===3?40:end,94,'B');
-   line(X,ar===2?178:150,X,12,ar);dot(X,150,'C',-18,0);dot(X,ar?48:12,'D',18,0)
-  }
- }
- if(type==='relation'){
-  const m=b*.16;
-  if(!a){for(let y of [62,128])line(25,y-145*m,315,y+145*m,2)}
-  else{line(25,94-145*m,315,94+145*m,2);let t=a===1?Math.atan(m)*(-1/rad)+90:43;
-   line(...pt(170,94,t+180,85),...pt(170,94,t,85),2);
-   if(a===1){const x=pt(170,94,t,15),y=pt(170,94,t-90,15),z=pt(...x,t-90,15);line(...x,...z);line(...y,...z)}
-  }
- }
- if(type==='quad'){
-  const [u,v,h]=b;
-  if(a===3){
-   const f=Math.min(256/u,154/v),x=f*u/2,y=f*v/2;
-   polygon([[170-x,94],[170,94-y],[170+x,94],[170,94+y]]);
-   if(!c){line(170-x,94,170+x,94,'',green);line(170,94-y,170,94+y,'',green);text(170+x/2,80,u);text(152,94+y/2,v)}
-  }else{
-   const ratio=a===0?1:a===1?1.72:a===2?1.55:1.8,w=126*ratio,X=(340-w)/2,shift=a===2?46:a===4?48:0;
-   const L=X+shift,R=X+w-(a===4?shift:0);
-   polygon([[X,157],[X+w,157],[R,31],[L,31]]);
-   if(!c){text(170,173,u);if(a===1)text(X-16,94,v);
-    if(a>1){line(L,31,L,157,'',green,'stroke-dasharray="5 3"');text(L+16,94,a===2?v:h,green);if(a===4)text(170,15,v);line(L,146,L+11,146);line(L+11,146,L+11,157)}
-   }
-  }
-  text(170,8,'',blue);
- }
- if(['plot','point','vector'].includes(type)){
-  H=W=288;const z=x=>144+23*x;
-  for(let i=-5;i<=5;i++){line(z(i),17,z(i),271,'','#d3dff1','style="stroke-width:1"');line(17,z(i),271,z(i),'','#d3dff1','style="stroke-width:1"')}
-  line(12,144,278,144,1);line(144,276,144,10,1);
-  if(type==='plot')line(z(-6),z(6*a-b),z(6),z(-6*a-b),'',red);
-  for(let i=-5;i<=5;i++)if(i){text(z(i),157,i,blue,11);text(131,z(-i),i,blue,11)}
-  text(132,157,'0',blue,11);text(277,130,'x');text(160,12,'y');
-  if(type==='vector'){line(z(a),z(-b),z(c),z(-d),1);dot(z(c),z(-d),'B',11,-12,red)}
-  if(type!=='plot')dot(z(a),z(-b),'A',-11,-12,red)
- }
- return '<svg role="img" aria-label="Креслення до завдання" viewBox="0 0 '+W+' '+H+'"><defs><marker id="arrow" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto-start-reverse"><path d="M0 0L5 2.5L0 5Z" fill="'+blue+'"/></marker></defs>'+s+'</svg>';
+const el=byId,board=el('board'),mode='functions',coordinates=mode==='coordinates';
+let q,picks,history23,deck23={},lastType,dragStart,available;
+const typeList=()=>units23.flatMap(g=>g[1]).filter(t=>coordinates?t<=8:t>8);
+function gradeList(t){
+ if(coordinates)return true;
+ const grade=el('grade').value;
+ if(grade==='all')return true;
+ return (grade==='7'?[9,10,14,16,17,18,19,20,21,22,23,24,29,30,31,32,39,40,41,42,43,44,45,46,47,48,49,50,51,52]:[9,10,11,14,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,39,40,41,42,43,44,45,46,47,48,49,50,51,52]).includes(t);
 }
-
-const mode='functions';
-const el=byId,board=el('board'),meta=catalog19[mode];
-let filter16=-1,q,picked;
-function shuffle19(a){
- for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;
+function filters(){
+ let wanted=el('variant').value;
+ const groups=coordinates?[['Координати та чверті',[1,2,3,4]],['Осі, абсциса й ордината',[5,6,7,8]]]:units23.slice(1);
+ available=groups.map(([title,types])=>[title,types.filter(gradeList)]).filter(g=>g[1].length);
+ el('variant').innerHTML='<option value="all">Усі завдання</option>'+available.map(([title])=>'<option>'+title+'</option>').join('');
+ if(available.some(g=>g[0]===wanted))el('variant').value=wanted;
 }
+el('grade').onchange=filters;filters();
+function shuffle23(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function makePool(){
- const groups=[],l=meta[2].length;
- for(let k=0;k<l;k++){
-  if(filter16!==-1&&k!==filter16)continue;
-  const group=[],seen=new Set();
-  for(let j=0;j<96;j++){
-   const i=j*l+k,t=problem19(mode,i),key=t.text+'|'+t.log+'|'+JSON.stringify(t.art);
-   if(!seen.has(key)){seen.add(key);group.push(i)}
+ const types=shuffle23(available.filter(g=>el('variant').value==='all'||el('variant').value===g[0]).flatMap(g=>g[1]));
+ if(types.length>1&&types[types.length-1]===lastType)types.reverse();
+ return types.map(t=>{
+  const d=deck23[t]||(deck23[t]={ids:[],last:null});
+  if(!d.ids.length){
+   const seen=new Set();
+   d.ids=shuffle23(Array.from({length:48},(_,i)=>10000+i*100+t)).filter(id=>{
+    const u=gen23(mode,id),key=JSON.stringify([u.text,u.dots,u.lines,u.paths,u.table,u.scale,u.step,u.ends]);
+    if(seen.has(key))return false;seen.add(key);return true;
+   });
+   if(d.ids.length>1&&d.ids[d.ids.length-1]===d.last)d.ids.reverse();
   }
-  groups.push(shuffle19(group));
- }
- const count=Math.max(...groups.map(g=>g.length)),out=[];
- for(let i=0;i<count;i++){
-  let batch=shuffle19(groups.map(g=>g[i%g.length]));
-  if(batch.length>1&&out.length&&out[out.length-1]%l===batch[0]%l)batch.reverse();
-  out.push(...batch);
- }
- return out.reverse();
+  return d.last=d.ids.pop();
+ });
 }
-const num19=(label,decimal=false)=>'<input required maxlength="8" inputmode="'+(decimal?'decimal':'numeric')+'" aria-label="'+label+'" placeholder="?">';
-const frac19=(a,b)=>'<span class="fraction"><span>'+a+'</span><span>'+b+'</span></span>';
-function field19(){
- const kind=q.kind;
- if(kind==='pick')return '<div class="picks">'+q.options.map((v,i)=>'<button type="button" aria-pressed="false" data-i="'+i+'">'+v+'</button>').join('')+'</div>';
- if(kind==='mixed'||kind==='frac')return '<div class="inline">'+(kind==='mixed'?num19('Ціла частина'):'')+frac19(num19('Чисельник'),num19('Знаменник'))+'</div>';
- const signed=['functions','progressions','vectors','transforms'].includes(mode);
- const inp=label=>'<span class="single">'+num19(label,kind==='decimal')+(signed?'<button type="button" aria-label="Змінити знак" class="sign">±</button>':'')+'</span>';
- return '<div class="inline">'+(kind==='xy'?'(':'')+inp(kind==='xy'?'Координата x':'Перше число')+(q.a.length===2?(kind==='ratio'?' : ':' ; ')+inp(kind==='xy'?'Координата y':'Друге число'):'')+(kind==='xy'?')':'')+q.unit+(kind==='decimal'?'<button type="button" class="comma" aria-label="Кома">,</button>':'')+'</div>';
+function chart(z,selected=[],review=false){
+ const life=z.life,scale=life?null:26,ox=life?54:185,oy=life?264:185,dx=life?42:scale,dy=life?(z.t===51?22:31):scale;
+ const X=x=>ox+x*dx,Y=y=>oy-y*dy;
+ const blue='#155bbb',red='#bd3c48',green='#008257',ink='#273e62',grid='#d5e2f0';
+ let html='',uid=review?'review'+Math.random().toString(36).slice(2):'live';
+ function line(x,y,u,v,color,w=1,dash=''){html+='<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+w+'" '+dash+'/>'}
+ function label(x,y,value,size=13,anchor='middle',color=ink){html+='<text text-anchor="'+anchor+'" x="'+x+'" y="'+(y+size*.33)+'" font-size="'+size+'" fill="'+color+'" stroke="white" stroke-width="2.5" paint-order="stroke">'+value+'</text>'}
+ function dot(x,y,color,fill=color,r=5){html+='<circle cx="'+X(x)+'" cy="'+Y(y)+'" fill="'+fill+'" stroke="'+color+'" stroke-width="2.4" r="'+r+'"/>'}
+ const lo=life?0:-6,hi=life?7:6,top=life?(z.t===51?10:7):6;
+ for(let i=lo;i<=hi;i++)line(X(i),Y(lo),X(i),Y(top),grid);
+ for(let i=lo;i<=top;i++)line(X(lo),Y(i),X(hi),Y(i),grid);
+ line(X(lo)-(life?0:15),oy,360,oy,ink,1.9);
+ line(ox,Y(lo)+(life?0:15),ox,life?32:11,ink,1.9);
+ html+='<path fill="'+ink+'" d="M361 '+oy+'l-9 -4v8Z M'+ox+' '+(life?30:9)+'l-4 9h8Z"/>';
+ for(let i=lo;i<=hi;i++)if(i)label(X(i),oy+14,i*(z.step||1));
+ for(let i=lo;i<=top;i++)if(i)label(ox-8,Y(i),i*(z.scale||1),13,'end');
+ label(ox-11,oy+14,0);
+ if(life){label(12,13,z.caption,14,'start');label(356,300,z.horizontal,14,'end')}
+ else{label(359,oy-13,'x',16);label(ox+15,13,'y',16)}
+ html+='<defs><clipPath id="'+uid+'"><rect x="'+X(lo)+'" y="'+Y(top)+'" width="'+((hi-lo)*dx)+'" height="'+((top-lo)*dy)+'"/></clipPath></defs><g clip-path="url(#'+uid+')">';
+ function straight(m,b,col){line(X(-7),Y(b-m*7),X(7),Y(b+m*7),col,3)}
+ z.lines.forEach(([m,b],i)=>straight(m,b,i?red:blue));
+ z.paths.forEach((path,i)=>{html+='<polyline stroke-linejoin="round" fill="none" stroke="'+(i?red:blue)+'" stroke-width="3.2" points="'+path.map(([x,y])=>X(x)+','+Y(y)).join(' ')+'"/>'});
+ const drawing=z.kind==='line'||z.kind==='points';
+ if(drawing&&review&&z.model)straight(...z.model,green);
+ else if(drawing&&z.model&&selected.length>=4){
+  const [x,y,u,v]=selected;
+  if(x!==u){const slope=(v-y)/(u-x);straight(slope,y-slope*x,green)}
+  else line(X(x),Y(-6),X(x),Y(6),red,3)
+ }
+ html+='</g>';
+ if(z.ends)z.ends.forEach((full,i)=>{const path=z.paths[0];dot(...path[i?path.length-1:0],blue,full?blue:'white',4.4)});
+ z.dots.forEach(([x,y,n],i)=>{
+  const on=selected.includes(i)&&z.kind==='select';
+  dot(x,y,on?green:'#932f65',on?green:'#faeff6',on?7:5);
+  label(X(x)+(x===0?14:0),Y(y)+(y===1? -14:y===-1?17:-14),n,15,'middle',on?green:ink)
+ });
+ if(drawing)for(let i=0;i<selected.length;i+=2)dot(selected[i],selected[i+1],green,green,5.5);
+ if(review&&[17,18,19,20,23,24,29,46,47,48,49,50,51,52].includes(z.t)){
+  if(z.t===18){line(X(-6),Y(z.target),X(6),Y(z.target),green,1.5,'stroke-dasharray="5 4"');z.a.forEach(x=>dot(x,z.target,green))}
+  if(z.t===19)z.a.forEach(x=>dot(x,0,green));
+  if(z.t===29)dot(...z.a,green);
+ }
+ return '<svg viewBox="0 0 370 '+(life?315:370)+'" role="img" aria-label="Координатна сітка до завдання">'+html+'</svg>';
+}
+function table23(z,answer=false){
+ const row=(label,cells)=>'<tr><th>'+label+'</th>'+cells.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+ return '<table>'+row('x',z.table)+row('y',z.ys||(answer?z.a:z.table.map(u=>field23('y для x = '+u,true))))+'</table>';
+}
+function field23(name,neg=true){return '<span class="field"><input required aria-label="'+name+'" inputmode="numeric" maxlength="5" placeholder="?">'+(neg?'<button type="button" class="sign" aria-label="Змінити знак">±</button>':'')+'</span>'}
+function refresh(){
+ const plot=el('plot');if(plot)plot.innerHTML=chart(q,picks);
+ board.querySelectorAll('[data-choice]').forEach(btn=>btn.setAttribute('aria-pressed',String(picks.includes(Number(btn.dataset.choice)))));
+ if(el('picked'))el('picked').textContent=picks.length?fmt23(q,picks):'Точки ще не вибрано';
+ if(el('undo')){el('undo').disabled=!history23.length;el('clear').disabled=!picks.length}
+ el('tip').textContent='';
 }
 function next(){
- if(!pool.length){pool=makePool();if(pool[pool.length-1]===question)pool.reverse()}
- question=pool.pop();q=problem19(mode,question);picked=null;
- el('category').textContent=q.part;
- el('tip').textContent='';
- board.innerHTML='<h2>'+q.text+'</h2>'+draw19(q)+(q.frac?'<div class="inline given">'+(q.frac[2]||'')+frac19(q.frac[0],q.frac[1])+'</div>':'')+field19();
+ if(!pool.length)pool=makePool();
+ question=pool.pop();q=gen23(mode,question);lastType=q.t;picks=[];history23=[];
+ el('category').textContent=q.part;el('tip').textContent='';
+ let html='<h2>'+q.text+'</h2>';
+ if(q.table)html+=table23(q);
+ const clickable=['line','points','select'].includes(q.kind);
+ if(q.grid)html+='<div id="canvas"><div id="plot" class="'+(clickable?'active':'')+'"></div><div class="tools"><button type="button" id="zoom" aria-pressed="false">Збільшити</button>'+(clickable?'<button type="button" id="undo">↶ Назад</button><button type="button" id="clear">Очистити</button>':'')+'</div>'+(clickable?'<div aria-live="polite" id="picked"></div>':'')+'</div>';
+ if(q.kind==='pick'||q.kind==='select'){
+  const options=q.options||q.dots.map(p=>p[2]);
+  html+='<div class="choices">'+options.map((v,i)=>'<button type="button" data-choice="'+i+'">'+v+'</button>').join('')+'</div>';
+ }else if(q.kind==='line'||q.kind==='points')html+='<small>Натискай на перетини ліній сітки. Повторний дотик прибирає точку.</small>';
+ else if(q.kind!=='table'){
+  html+='<div class="fields">'+q.a.map((v,i)=>'<span>'+(q.labels[i]||'')+field23(q.labels[i]||'Відповідь '+(i+1),!q.life)+'</span>').join('')+' '+q.unit+'</div>';
+ }
+ board.innerHTML=html;refresh();
  const inputs=board.querySelectorAll('input');
  inputs.forEach((x,i)=>{if(inputs[i+1])x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inputs[i+1].focus()}}});
- if(inputs[0]&&window.innerWidth>680)inputs[0].focus({preventScroll:true});
+ if(inputs.length&&innerWidth>740)inputs[0].focus({preventScroll:true});
 }
+function choose(i){
+ history23.push(picks.slice());
+ picks=picks.includes(i)?picks.filter(x=>x!==i):q.single||q.kind==='pick'?[i]:[...picks,i];
+ refresh();
+}
+function closeZoom(){
+ const c=el('canvas');if(!c)return;
+ c.classList.remove('big');el('zoom').textContent='Збільшити';el('zoom').setAttribute('aria-pressed','false');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeZoom()});
 board.onclick=e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.dataset.i!==undefined){
-  picked=Number(b.dataset.i);board.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
- }else if(b.className==='sign'){
-  const input=b.previousElementSibling;
-  input.value=input.value.startsWith('-')?input.value.slice(1):'-'+input.value;input.focus();
- }else if(b.className==='comma'){
-  const input=board.querySelector('input');if(!/[,.]/.test(input.value))input.value=(input.value||'0')+',';input.focus();
+ const btn=e.target.closest('button');
+ if(btn){
+  if(btn.dataset.choice!==undefined)return choose(Number(btn.dataset.choice));
+  if(btn.className==='sign'){let x=btn.previousElementSibling;x.value=x.value.startsWith('-')?x.value.slice(1):'-'+x.value;x.focus();return}
+  if(btn.id==='zoom'){
+   if(el('canvas').classList.contains('big'))return closeZoom();
+   el('canvas').classList.add('big');el('plot').scrollLeft=(el('plot').scrollWidth-el('plot').clientWidth)/2;btn.textContent='Зменшити';btn.setAttribute('aria-pressed','true');return;
+  }
+  if(btn.id==='undo')picks=history23.pop()||[];
+  if(btn.id==='clear'){history23.push(picks.slice());picks=[]}
+  refresh();return;
  }
- el('tip').textContent='';
+ const svg=e.target.closest('#plot.active svg');if(!svg)return;
+ const pos=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()),x=(pos.x-185)/26,y=(185-pos.y)/26;
+ if(q.kind==='select'){
+  let i=q.dots.findIndex(([a,b])=>Math.hypot(x-a,y-b)<.78);
+  if(i>=0)choose(i);
+  return;
+ }
+ const u=Math.round(x),v=Math.round(y);if(Math.abs(u)>6||Math.abs(v)>6)return;
+ let found=-1;for(let i=0;i<picks.length;i+=2)if(picks[i]===u&&picks[i+1]===v)found=i;
+ history23.push(picks.slice());
+ if(found>=0)picks.splice(found,2);
+ else if(q.a.length===2)picks=[u,v];
+ else if(picks.length<q.a.length)picks.push(u,v);
+ else{history23.pop();el('picked').textContent='Прибери зайву точку повторним дотиком.';return}
+ refresh();
 };
 el('play').onsubmit=e=>{
  e.preventDefault();if(timer==null)return;if(Date.now()>=deadline)return finish();
  const warn=s=>el('tip').textContent=s;
- let v;
- if(q.kind==='pick'){if(picked===null)return warn('Вибери відповідь.');v=[picked]}
- else{
-  const s=Array.from(board.querySelectorAll('input'),x=>x.value.trim().replace('−','-').replace(',','.'));
-  if(q.kind==='decimal'){
-   if(!/^(?:\d{1,3}|\d{0,3}\.\d{1,5})$/.test(s[0]))return warn('Введи число з комою або крапкою, до 5 знаків після коми.');
-   v=[Math.round(Number(s[0])*100000)];
-  }else{
-   if(!s.every(n=>/^-?\d{1,7}$/.test(n)))return warn('Заповни поля цілими числами.');
-   v=s.map(Number);
-   if(['mixed','frac'].includes(q.kind)&&v[v.length-1]<=0)return warn('Знаменник має бути додатним.');
-  }
- }
- const ok=ok19(q,v);answers.push({i:question,v,ok});if(ok)correct++;
+ const raw=Array.from(board.querySelectorAll('input'),x=>x.value.trim().replace('−','-'));
+ if(raw.some(x=>!/^-?\d{1,5}$/.test(x)))return warn('Запиши цілі числа.');
+ const v=raw.length?raw.map(Number):picks.slice();
+ if(!v.length)return warn('Спочатку вибери відповідь.');
+ if(['line','points'].includes(q.kind)&&v.length!==q.a.length)return warn('Потрібно позначити точок — '+q.a.length/2+'.');
+ const ok=check23(q,v);answers.push({i:question,v,ok});if(ok)correct++;
  updateCounts();el('feedback').className=ok?'good':'bad';
- el('feedback').textContent=ok?'✓ Правильно!':'Правильна відповідь — '+answer19(q,q.a);
+ el('feedback').textContent=ok?'✓ Правильно!':(q.kind==='line'?'Наприклад, ':'Правильно — ')+fmt23(q,q.a);
  next();
 };
 function updateCounts() {
@@ -505,7 +476,7 @@ function tick() {
 byId('setup').onsubmit = event => {
   event.preventDefault();
   if (timer != null || !byId('student').value.trim()) return;
-  filter16=Number(el('variant').value);el('topic').textContent=meta[0];
+  deck23={};lastType=null;el('topic').textContent=coordinates?'Координатна площина':'Функція та її графік';
   pool = [];
   answers = [];
   correct = 0;
@@ -526,7 +497,7 @@ byId('setup').onsubmit = event => {
 
 function finish() {
   if (timer == null) return;
-  clearInterval(timer);
+  closeZoom();clearInterval(timer);
   timer = null;
   const mistakes = answers.filter(row => !row.ok);
   show('end');
@@ -539,14 +510,12 @@ function finish() {
   const list = byId('mistakes');
   list.replaceChildren();
   for(const {i,v} of mistakes){
-    const t=problem19(mode,i),item=document.createElement('li');
+    const t=gen23(mode,i),item=document.createElement('li');
     const statement=document.createElement('strong');statement.textContent=t.text;
     item.append(statement);
-    if(t.art.length||t.frac){
-      const pic=document.createElement('div');pic.className='reviewpic';
-      pic.innerHTML=draw19(t)+(t.frac?(t.frac[2]||'')+frac19(t.frac[0],t.frac[1]):'');item.append(pic);
-    }
-    for(const [tag,text] of [['span','Твоя відповідь — '+answer19(t,v)],['div','Правильно — '+answer19(t,t.a)+'. '+t.why]]){
+    const pic=document.createElement('div');pic.className='reviewpic';
+    pic.innerHTML=(t.table?table23(t,true):'')+(t.grid?chart(t,t.a,true):'');item.append(pic);
+    for(const [tag,text] of [['span','Твоя відповідь — '+fmt23(t,v)],['div',(t.kind==='line'?'':'Правильно — '+fmt23(t,t.a)+'. ')+t.why]]){
       const node=document.createElement(tag);node.textContent=text;item.append(node);
     }
     list.append(item);
@@ -564,7 +533,7 @@ byId('again').onclick = () => {
     location.replace(location.pathname);
     return;
   }
-  byId('setup').reset();
+  byId('setup').reset();filters();
   byId('mistakes').replaceChildren();
   byId('summary').textContent = '';
   answers = [];
@@ -660,7 +629,7 @@ if (new URLSearchParams(location.search).get('check') === '1') {
     el('summary').textContent='ТЕСТ-functions · 3 відповіді';
     el('finalRight').textContent=3;el('finalWrong').textContent=0;
     el('again').textContent='До тренування';
-    return queueResult('ТЕСТ-functions','5-А',(filter16=-1,makePool().slice(0,3)).map(i=>[i,problem19(mode,i).a]));
+    return queueResult('ТЕСТ-functions','5-А',typeList().slice(0,3).map(t=>[10000+t,gen23(mode,10000+t).a]));
   };
 }
 </script></body></html>
