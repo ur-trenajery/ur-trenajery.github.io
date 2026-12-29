@@ -307,7 +307,7 @@ function btn(label,act){return '<button type="button" data-action="'+act+'">'+la
 function render(){
  let html='',desc=q.label;
  if(mode==='elapsed')html='<h2>'+q.text+'</h2><div class="line">'+field('Години',2)+' год '+field('Хвилини',2)+' хв</div>';
- if(mode==='shapes')html=diagram(q)+'<div>'+q.text+'</div><div class="line">'+field('Відповідь')+q.unit+'</div>';
+ if(mode==='shapes')html=diagram(q)+'<div class="line">'+field('Відповідь')+q.unit+'</div>';
  if(mode==='patterns')html='<h2>'+q.text+', …</h2><div class="line">'+field('Шосте число')+field('Сьоме число')+'</div>';
  if(mode==='chains'){
   html='<div class="chain"><b>'+q.start+'</b>'+q.steps.map((s,i)=>'<span> → '+s+' → '+field('Крок '+(i+1))+'</span>').join('')+'</div>';
