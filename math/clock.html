@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Визначення часу | Математика</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5ff;color:#1e293b;font:17px/1.5 Arial,sans-serif}
+header{text-align:center;color:white;background:linear-gradient(120deg,#2563eb,#7c3aed);padding:28px 12px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:24px}
+main{max-width:610px;margin:auto;padding:22px 16px}
+a{color:#1d4ed8;font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px 24px #243d8010;margin-top:18px}
+label{font-weight:bold;display:block;margin:15px 0 6px}
+input,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
+button{cursor:pointer;background:#2158d4;color:white;font-weight:bold;border:0;margin-top:18px}
+button:hover{background:#1746b1}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
+small{display:block;text-align:center;font-size:14px;color:#53647b;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.time{font-size:24px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+progress{width:100%;height:13px;accent-color:#2563eb;margin:10px 0 18px}
+.stats{display:flex;gap:10px;text-align:center}
+.stats div{flex:1;border-radius:14px;padding:12px 4px;font-size:15px}
+.stats b{display:block;font-size:26px}
+.good{color:#116341;background:#def9ec}.bad{color:#a32130;background:#ffebee}
+#task{font-size:clamp(18px,4.65vw,36px);text-align:center;margin:16px 0}
+#answer{text-align:center;font-size:24px}
+#feedback{min-height:56px;margin-top:15px;border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:bold;padding:8px}
+#summary{margin:8px 0 20px;color:#425574;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}li{white-space:pre-line;line-height:1.75;padding:10px 0;border-bottom:1px solid #e2e8f0}
+#delivery{padding:12px;border-radius:12px;margin-top:14px;text-align:center}
+button:disabled{opacity:.6;cursor:wait}
+#review{margin-top:20px;font-size:20px}
+[hidden]{display:none!important}
+@media(max-width:550px){header{padding:16px 8px}main{padding:14px 12px}section{margin-top:12px}body.running header,body.running nav{display:none}body.running section{margin:0}}
+
+.hint{margin-top:15px;background:#f1efff;color:#423a85;padding:14px;border-radius:13px}
+ select{font:inherit;color:inherit;border:1px solid #b9c6db;border-radius:13px;background:white;width:100%;padding:13px}
+#category{display:block;margin:18px auto 6px;text-align:center;font-size:15px;color:#5940af;font-weight:bold}
+#source{display:block;text-align:center;font-size:clamp(27px,7vw,40px);font-weight:bold}
+.units{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.units label{display:flex;align-items:center;gap:7px;font-size:20px;margin:0}
+.units input{background:#f3f6ff;color:#2147aa;padding:11px 3px;border:2px solid #91a7ee;font-size:24px;font-weight:bold;text-align:center;width:clamp(94px,27vw,118px)}
+#tip{text-align:center;font-size:15px;color:#51617a}
+#quick{margin-top:14px;padding:12px;border-radius:14px;background:#f1edff;color:#493397;text-align:center;font-size:20px;font-weight:bold}
+#feedback{text-align:center}
+li{white-space:normal}
+li strong{display:block;font-size:19px}
+li span{display:block;color:#99501e}
+#source svg{width:min(100%,280px,38vh);display:block;margin:auto}
+#source{font-variant-numeric:tabular-nums}
+#actions{display:flex;gap:12px}
+#no{background:#6443b5}
+#extra{font-size:26px;font-weight:bold}
+.units button{width:50px;margin:0;font-size:24px;padding:10px}
+.units input{width:min(170px,52vw)}
+#tip{color:#972531}
+#topic{font-size:16px}
+#category{margin:10px auto}
+#quick{line-height:1.6}
+@media(max-height:720px){.running section{padding:12px}.stats div{padding:4px}progress{margin:4px 0}#submit{margin-top:5px}#feedback{margin-top:6px}}
+.units input{width:clamp(78px,25vw,110px)}</style>
+</head>
+<body>
+<header><h1>Визначення часу</h1></header>
+<main>
+<nav><a href="index.html" id="back">До тренажерів з математики</a></nav>
+<section id="check" hidden>
+<h2>Перевірка підключення</h2>
+<p>Кнопка додасть до таблиці один рядок «ТЕСТ-CLOCK» із 55 правильними відповідями та 5 помилками.</p>
+<button id="testSend">Надіслати тестовий запис</button>
+</section>
+<section id="intro">
+<h2>Тренування на 5 хвилин</h2>
+<p>Коротка темна стрілка показує години, довга синя — хвилини. Введи години від 1 до 12 і хвилини від 00 до 59.</p><div id="quick">Чверть на четверту — 3:15</div>
+<form id="setup" autocomplete="off">
+<label for="student">Ім’я або код учня</label>
+<input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
+<label for="group">Клас (за бажанням)</label>
+<input id="group" maxlength="12" placeholder="Наприклад, 5-А">
+<button>Почати тренування</button>
+</form>
+<small>Учитель бачить ім’я або код, клас, відповіді та кількість виходів зі сторінки. Перехід на іншу вкладку, згортання або блокування екрана може зарахуватися як вихід. Таймер не зупиняється.</small>
+</section>
+<section id="game" hidden>
+<div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
+<progress id="bar" max="300" value="300" aria-label="Залишок часу"></progress>
+<div class="stats">
+<div class="good">Правильно<b id="right">0</b></div>
+<div class="bad">Неправильно<b id="wrong">0</b></div>
+</div>
+<form id="play" autocomplete="off">
+<span id="category"></span>
+<div id="source" aria-live="polite"></div>
+<div class="units" id="fields">
+<button type="button" id="minus" aria-label="Змінити знак">−</button>
+<input id="first" aria-label="Години" maxlength="9" required>
+<button type="button" id="comma" aria-label="Десяткова кома">,</button>
+<span id="extra"> : <input id="second" aria-label="Хвилини" inputmode="numeric" placeholder="хв" maxlength="2" required></span>
+</div>
+<p id="tip" role="alert"></p>
+<div id="actions"><button type="button" id="yes">Так</button><button type="button" id="no">Ні</button></div>
+<button id="submit">Перевірити</button></form><p id="feedback" aria-live="polite"></p>
+</section>
+<section id="end" hidden>
+<h2 tabindex="-1" id="title">Час вийшов!</h2>
+<p id="summary"></p>
+<div class="stats">
+<div class="good">Правильно<b id="finalRight"></b></div>
+<div class="bad">Неправильно<b id="finalWrong"></b></div>
+</div>
+<p id="delivery" role="status" aria-live="polite"></p>
+<button id="retry" hidden>Повторити надсилання</button>
+<h2 id="review"></h2>
+<ul id="mistakes"></ul>
+<button id="again">Тренуватися ще раз</button>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const duration = 300; // Тривалість у секундах
+let deadline, timer, question, pool, answers, correct;
+
+function show(id) {
+  for (const page of ['intro','game','end']) byId(page).hidden = page !== id;
+  document.body.classList.toggle('running', id === 'game');
+}
+
+const names15={roots:'Квадратні корені',powers:'Степені',negative:'Від’ємні числа',rounding:'Округлення чисел',decimals:'Округлення десяткових чисел',divisibility:'Ознаки подільності',clock:'Визначення часу'};
+const pad15=n=>String(n).padStart(2,'0');
+const decimal15=n=>String(n/1000).replace('.',',');
+const signed15=n=>String(n).replace('-','−');
+function bank15_(mode){
+ const list=[];
+ function add(source,n,why,label='Обчисли',d=-1,extra={}){
+  const format=(a,b)=>mode==='clock'?a+':'+pad15(b):mode==='divisibility'?(a?'Так':'Ні'):mode==='decimals'?decimal15(a):signed15(a);
+  const result=source+(['rounding','decimals'].includes(mode)?' ≈ ':mode==='clock'||mode==='divisibility'?' — ':' = ')+format(n,d);
+  list.push({source,n,d,label,why,format,result,...extra});
+ }
+ if(mode==='roots')for(let i=1;i<=50;i++)add('√'+i*i,i,i+' × '+i+' = '+i*i+'.','Знайди квадратний корінь');
+ if(mode==='powers')for(const [e,max] of [[2,20],[3,10],[4,5],[5,4],[6,3],[7,2],[8,2],[9,2],[10,2]])
+  for(let b=2;b<=max;b++)add(b+String(e).split('').map(x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[x]).join(''),b**e,Array(e).fill(b).join(' × ')+' = '+b**e+'.','Обчисли степінь');
+ if(mode==='negative'){
+  const wrap=x=>x<0?'('+signed15(x)+')':String(x);
+  for(let i=1;i<=12;i++)for(let j=1;j<=12;j++)for(const [a,b] of [[-i,j],[i,-j],[-i,-j]]){
+   const sign=a*b<0?'Різні знаки дають від’ємний результат.':'Однакові знаки дають додатний результат.';
+   const sum=(x,y)=>x*y>0?'Додай модулі й збережи спільний знак.':x===-y?'Протилежні числа в сумі дають нуль.':'Від більшого модуля відніми менший і візьми знак числа з більшим модулем.';
+   add(signed15(a)+' + '+wrap(b),a+b,sum(a,b));
+   add(signed15(a)+' − '+wrap(b),a-b,'Заміни віднімання додаванням протилежного числа. '+signed15(a)+' + '+wrap(-b)+' = '+signed15(a-b)+'.');
+   if(i<=10&&j<=10){
+    add(signed15(a)+' × '+wrap(b),a*b,sign);
+    add(signed15(a*j)+' ÷ '+wrap(b),a*Math.sign(b),sign);
+   }
+  }
+ }
+ if(mode==='rounding'||mode==='decimals'){
+  const dec=mode==='decimals';
+  for(let p=0;p<3;p++){
+   const factor=dec?1000/10**p:10**(p+1);
+   const label='Округли до '+(dec?['одиниць','десятих','сотих']:['десятків','сотень','тисяч'])[p];
+   for(let j=0;j<180;j++){
+    const lead=1+(j*37)%199;
+    const tail=1+(j*73+Math.floor(j/10)*11)%(factor-1);
+    const value=lead*factor+(j%10===5?factor/2:tail);
+    const n=Math.floor((value+factor/2)/factor)*factor;
+    const digit=Math.floor(value*10/factor)%10;
+    const x=dec?decimal15(value):String(value);
+    add(x+' ('+label.toLowerCase()+')',n,'Наступна цифра — '+digit+'. '+(digit>=5?'Збільш потрібну цифру на 1.':'Залиш потрібну цифру без змін.'),label,-1,{display:x});
+   }
+  }
+ }
+ if(mode==='divisibility')for(const b of [2,3,5,9,10])for(let j=0;j<100;j++){
+  const a=(10+(j*137)%987)*b+(j%2?1+Math.floor(j/2)%(b-1):0);
+  const sum=String(a).split('').reduce((s,x)=>s+Number(x),0);
+  const why=b===3||b===9?'Сума цифр дорівнює '+sum+' і '+(sum%b?'не ':'')+'ділиться на '+b+'.':'Остання цифра — '+a%10+'. '+({2:'Для подільності на 2 вона має бути парною.',5:'Для подільності на 5 потрібна цифра 0 або 5.',10:'Для подільності на 10 потрібен 0.'})[b];
+  add('Чи ділиться '+a+' на '+b+'?',Number(a%b===0),why,'Вибери відповідь',-1,{display:a+' на '+b});
+ }
+ if(mode==='clock')for(let h=1;h<=12;h++)for(let m=0;m<60;m++)
+  add('Час на циферблаті',h,'Коротка стрілка показує години, довга — хвилини. Від 12 відлічи '+Math.floor(m/5)+' × 5 + '+m%5+' хв.','Котра година?',m);
+ return list;
+}
+
+const mode='clock';
+const tasks=bank15_(mode);
+function makePool(){
+ const ids=tasks.map((_,i)=>i);
+ for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+ return ids;
+}
+function face(h,m){
+ let s='<svg viewBox="0 0 240 240" role="img" aria-label="Годинник зі стрілками"><circle cx="120" cy="120" r="116" fill="#f7faff" stroke="#23396e" stroke-width="5"/>';
+ for(let i=0;i<60;i++){
+  const major=i%5===0,angle=i*Math.PI/30;
+  s+='<path d="M120 10v'+(major?10:5)+'" transform="rotate('+i*6+' 120 120)" stroke="#37476c" stroke-width="'+(major?3:1.4)+'"/>';
+  if(major)s+='<text x="'+(120+85*Math.sin(angle))+'" y="'+(127-85*Math.cos(angle))+'" fill="#18284c" font-size="19" text-anchor="middle">'+(i/5||12)+'</text>';
+ }
+ for(const [angle,len,width,color] of [[h*30+m/2,58,9,'#1e2c50'],[m*6,99,4,'#2163d9']])
+  s+='<path d="M120 120v-'+len+'" transform="rotate('+angle+' 120 120)" stroke="'+color+'" stroke-width="'+width+'" stroke-linecap="round"/>';
+ return s+'<circle cx="120" cy="120" r="6" fill="#ffab41" stroke="#14254c" stroke-width="2"/></svg>';
+}
+const clockMode=mode==='clock',choice=mode==='divisibility',first=byId('first'),second=byId('second');
+byId('fields').hidden=choice;
+byId('actions').hidden=!choice;
+byId('submit').hidden=choice;
+byId('minus').hidden=mode!=='negative';
+byId('comma').hidden=mode!=='decimals';
+byId('extra').hidden=!clockMode;
+second.disabled=!clockMode;
+first.disabled=choice;
+first.inputMode=mode==='decimals'?'decimal':'numeric';
+first.placeholder=clockMode?'год':'?';
+if(clockMode){first.maxLength=2;first.enterKeyHint='next'}
+byId('minus').onclick=()=>{first.value=first.value.startsWith('-')?first.value.slice(1):'-'+first.value;first.focus()};
+byId('comma').onclick=()=>{if(!/[,.]/.test(first.value))first.value=(first.value||'0')+',';first.focus()};
+function next(){
+ if(!pool.length){pool=makePool();if(question===pool.at(-1))pool.reverse()}
+ question=pool.pop();
+ const q=tasks[question];
+ byId('category').textContent=q.label;
+ const el=byId('source');
+ if(clockMode)el.innerHTML=face(q.n,q.d);
+ else if(mode==='roots')el.innerHTML='√<span style="border-top:3px solid currentColor">'+q.source.slice(1)+'</span>';
+ else el.textContent=mode==='divisibility'?q.source:q.display||q.source;
+ first.value=second.value='';
+ byId('tip').textContent='';
+ if(!choice)first.focus();
+}
+first.onkeydown=e=>{if(clockMode&&e.key==='Enter'){e.preventDefault();second.focus()}};
+function respond(value){
+ if(timer==null)return;
+ if(Date.now()>=deadline)return finish();
+ let s=first.value.trim().replace('−','-').replace(',','.');
+ const err=text=>byId('tip').textContent=text;
+ let n=Number(s),d=-1;
+ if(choice)n=value;
+ else if(mode==='decimals'){
+  if(!/^(?:\d{1,5}|\d{0,5}\.\d{1,3})$/.test(s))return err('Введи число, наприклад 3,25.');
+  n=Math.round(n*1000);
+ }else if(clockMode){
+  if(!/^\d{1,2}$/.test(s)||n<1||n>12||!/^\d{1,2}$/.test(second.value)||Number(second.value)>59)return err('Години від 1 до 12, хвилини від 00 до 59.');
+  d=Number(second.value);
+ }else if(!/^-?\d{1,7}$/.test(s))return err('Введи ціле число.');
+ const i=question,q=tasks[i],ok=n===q.n&&d===q.d;
+ answers.push({i,n,d,ok});if(ok)correct++;
+ updateCounts();
+ byId('feedback').className=ok?'good':'bad';
+ byId('feedback').textContent=(ok?'✓ Правильно! ':'✗ ')+q.result;
+ next();
+}
+byId('yes').onclick=()=>respond(1);
+byId('no').onclick=()=>respond(0);
+byId('play').onsubmit=e=>{e.preventDefault();if(!choice)respond()};
+
+function updateCounts() {
+  byId('right').textContent = correct;
+  byId('wrong').textContent = answers.length - correct;
+}
+
+function tick() {
+  if (timer == null) return;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  byId('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+  byId('bar').value = left;
+  if (!left) finish();
+}
+
+byId('setup').onsubmit = event => {
+  event.preventDefault();
+  if (timer != null || !byId('student').value.trim()) return;
+  byId('topic').textContent=names15[mode];
+  pool = [];
+  answers = [];
+  correct = 0;
+  question = null;
+  byId('feedback').textContent = '';
+  byId('feedback').className = '';
+  show('game');
+  updateCounts();
+  deadline = Date.now() + duration * 1000;
+  attempt = {id:crypto.randomUUID(), name:byId('student').value.trim(),
+    group:byId('group').value.trim(), trainer:mode,  exits:0};
+  away = false;
+  timer = setInterval(tick, 200);
+  recordActivity('start');
+  tick();
+  next();
+};
+
+function finish() {
+  if (timer == null) return;
+  clearInterval(timer);
+  timer = null;
+  const mistakes = answers.filter(row => !row.ok);
+  show('end');
+  byId('summary').textContent = [byId('student').value.trim(), byId('group').value.trim(),
+    byId('topic').textContent, 'Усього відповідей — ' + answers.length].filter(Boolean).join(' · ');
+  byId('finalRight').textContent = correct;
+  byId('finalWrong').textContent = mistakes.length;
+  byId('review').textContent = !answers.length ? 'Спробуй ще раз!' :
+    mistakes.length ? 'Розбір помилок' : 'Усі відповіді правильні!';
+  const list = byId('mistakes');
+  list.replaceChildren();
+  for (const {i,n,d} of mistakes){
+    const item=document.createElement('li');
+    const q=tasks[i];
+    item.innerHTML='<strong>'+q.result+'</strong><span>Твоя відповідь — '+q.format(n,d)+'</span>'+q.why;
+    list.append(item);
+  }
+  byId('title').focus();
+  queueResult(byId('student').value.trim(), byId('group').value.trim(),
+    answers.map(({i,n,d}) => [i,n,d]));
+}
+
+byId('again').onclick = () => {
+  if (sending || (pending && !confirm('Запис не підтверджено. Почати заново без повторного надсилання?'))) return;
+  pending = null;
+  attempt = null;
+  if (byId('again').textContent === 'До тренування') {
+    location.replace(location.pathname);
+    return;
+  }
+  byId('setup').reset();
+  byId('mistakes').replaceChildren();
+  byId('summary').textContent = '';
+  answers = [];
+  show('intro');
+  byId('student').focus();
+};
+byId('back').onclick = event => {
+  if (timer != null && !confirm('Вийти з тренування? Поточні відповіді буде втрачено.')) event.preventDefault();
+};
+let attempt = null;
+let away = false;
+function recordActivity(phase) {
+  const body = JSON.stringify({...attempt, phase});
+  // У разі закриття сторінки браузер може завершити доставку у фоні.
+  try {
+    if (phase === 'hide' && navigator.sendBeacon && navigator.sendBeacon(endpoint,body)) return;
+  } catch {}
+  fetch(endpoint,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+}
+function visibility(hidden) {
+  if (timer == null || !attempt) return;
+  if (Date.now() >= deadline) return finish();
+  if (hidden && !away) {
+    away = true;
+    attempt.exits++;
+    recordActivity('hide');
+  } else if (!hidden) {
+    away = false;
+    tick();
+  }
+}
+document.addEventListener('visibilitychange',()=>visibility(document.hidden));
+window.addEventListener('pagehide',()=>visibility(true));
+window.addEventListener('pageshow',()=>visibility(document.hidden));
+const endpoint = 'https://script.google.com/macros/s/AKfycbzpJG0-gibmMdB6LP4uTcZqbv5V5N4PAElNUTJLMM0loN_OftICSH5pBerZZaHsZfmy/exec';
+let pending = null;
+let sending = false;
+
+function queueResult(name, group, rows) {
+  const info = attempt || {id:crypto.randomUUID(), exits:0};
+  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: mode,  practiceAnswers: rows});
+  return sendResult();
+}
+
+async function sendResult() {
+  if (!pending || sending) return;
+  sending = true;
+  const status = byId('delivery');
+  status.className = '';
+  status.textContent = 'Надсилаємо результат… Залиш сторінку відкритою.';
+  byId('retry').hidden = true;
+  byId('again').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 40000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: pending,
+      credentials: 'omit',
+      redirect: 'follow',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    });
+    if (!response.ok || (await response.json()).ok !== true) throw Error('Запис не підтверджено');
+    pending = null;
+    status.textContent = '✓ Результат збережено в таблиці вчителя.';
+    status.className = 'good';
+  } catch {
+    status.textContent = 'Запис не підтверджено. Перевір з’єднання та повтори надсилання, не закриваючи сторінку.';
+    status.className = 'bad';
+    byId('retry').hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    sending = false;
+    byId('again').disabled = false;
+  }
+}
+
+byId('retry').onclick = sendResult;
+window.addEventListener('beforeunload', e => {
+  if (pending) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// Окремий тест з вигаданими даними. Звичайне тренування триває 300 секунд.
+if (new URLSearchParams(location.search).get('check') === '1') {
+  byId('intro').hidden = true;
+  byId('check').hidden = false;
+  byId('testSend').onclick = () => {
+    byId('check').hidden = true;
+    show('end');
+    byId('title').textContent = 'Перевірка підключення';
+    byId('summary').textContent = 'ТЕСТ-CLOCK · 5-А · 60 відповідей';
+    byId('finalRight').textContent = 55;
+    byId('finalWrong').textContent = 5;
+    byId('again').textContent = 'До тренування';
+    return queueResult('ТЕСТ-CLOCK','5-А',Array.from({length:60},(_,j)=>{
+      const i=j%tasks.length,q=tasks[i];
+      return [i,j<55?q.n:choice?1-q.n:clockMode?q.n%12+1:q.n+(mode==='decimals'?100:1),q.d];
+    }));
+  };
+}
+</script></body></html>
