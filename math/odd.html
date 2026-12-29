@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Знайди зайве | Математика</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f0f5ff;color:#1e293b;font:17px/1.5 Arial,sans-serif}
+header{text-align:center;color:white;background:linear-gradient(120deg,#2563eb,#7c3aed);padding:28px 12px}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,4vw,32px)}h2{font-size:24px}
+main{max-width:610px;margin:auto;padding:22px 16px}
+a{color:#1d4ed8;font-weight:bold;text-decoration:none}
+a:hover{text-decoration:underline}
+section{background:white;border-radius:22px;padding:clamp(18px,5vw,34px);box-shadow:0 6px 24px #243d8010;margin-top:18px}
+label{font-weight:bold;display:block;margin:15px 0 6px}
+input,button{font:inherit;width:100%;padding:13px;border-radius:13px;border:1px solid #b9c6db;background:white;color:inherit}
+button{cursor:pointer;background:#2158d4;color:white;font-weight:bold;border:0;margin-top:18px}
+button:hover{background:#1746b1}
+:focus-visible{outline:3px solid #8b5cf6;outline-offset:3px}
+small{display:block;text-align:center;font-size:14px;color:#53647b;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.time{font-size:24px;color:#1d4ed8;font-variant-numeric:tabular-nums}
+progress{width:100%;height:13px;accent-color:#2563eb;margin:10px 0 18px}
+.stats{display:flex;gap:10px;text-align:center}
+.stats div{flex:1;border-radius:14px;padding:12px 4px;font-size:15px}
+.stats b{display:block;font-size:26px}
+.good{color:#116341;background:#def9ec}.bad{color:#a32130;background:#ffebee}
+#task{font-size:clamp(18px,4.65vw,36px);text-align:center;margin:16px 0}
+#answer{text-align:center;font-size:24px}
+#feedback{min-height:56px;margin-top:15px;border-radius:14px;display:grid;place-items:center;text-align:center;font-weight:bold;padding:8px}
+#summary{margin:8px 0 20px;color:#425574;overflow-wrap:anywhere}
+ul{list-style:none;padding:0}li{white-space:pre-line;line-height:1.75;padding:10px 0;border-bottom:1px solid #e2e8f0}
+#delivery{padding:12px;border-radius:12px;margin-top:14px;text-align:center}
+button:disabled{opacity:.6;cursor:wait}
+#review{margin-top:20px;font-size:20px}
+[hidden]{display:none!important}
+@media(max-width:550px){header{padding:16px 8px}main{padding:14px 12px}section{margin-top:12px}body.running header,body.running nav{display:none}body.running section{margin:0}}
+
+.hint{margin-top:15px;background:#f1efff;color:#423a85;padding:14px;border-radius:13px}
+ select{font:inherit;color:inherit;border:1px solid #b9c6db;border-radius:13px;background:white;width:100%;padding:13px}
+#category{display:block;margin:18px auto 6px;text-align:center;font-size:15px;color:#5940af;font-weight:bold}
+#source{display:block;text-align:center;font-size:clamp(27px,7vw,40px);font-weight:bold}
+.units{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.units label{display:flex;align-items:center;gap:7px;font-size:20px;margin:0}
+.units input{background:#f3f6ff;color:#2147aa;padding:11px 3px;border:2px solid #91a7ee;font-size:24px;font-weight:bold;text-align:center;width:clamp(94px,27vw,118px)}
+#tip{text-align:center;font-size:15px;color:#51617a}
+#quick{margin-top:14px;padding:12px;border-radius:14px;background:#f1edff;color:#493397;text-align:center;font-size:20px;font-weight:bold}
+#feedback{text-align:center}
+li{white-space:normal}
+li strong{display:block;font-size:19px}
+li span{display:block;color:#99501e}
+#source svg{width:min(100%,280px,38vh);display:block;margin:auto}
+#source{font-variant-numeric:tabular-nums}
+#actions{display:flex;gap:12px}
+#no{background:#6443b5}
+#extra{font-size:26px;font-weight:bold}
+.units button{width:50px;margin:0;font-size:24px;padding:10px}
+.units input{width:min(170px,52vw)}
+#tip{color:#972531}
+#topic{font-size:16px}
+#category{margin:10px auto}
+#quick{line-height:1.6}
+@media(max-height:720px){.running section{padding:12px}.stats div{padding:4px}progress{margin:4px 0}#submit{margin-top:5px}#feedback{margin-top:6px}}
+#board{text-align:center;color:#18375c;font-weight:bold}
+#board svg{display:block;width:min(100%,280px);margin:auto}
+#board p{font-weight:500;margin:8px auto 14px}
+#board input{width:72px;text-align:center;background:#f0f5ff;border:1px solid #86a8ea;color:#153e96;font-size:20px;padding:9px 2px;font-weight:bold}
+.line,.bricks,.keys,.chain{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap;margin:12px auto}
+.chain{gap:10px;font-size:18px}.chain span{white-space:nowrap}.chain b{padding:10px 16px;background:#173567;color:white;border-radius:10px}
+.bricks{flex-wrap:nowrap;margin:4px auto}
+#board .bricks input,.bricks b{border-radius:6px;width:min(17%,70px);font-size:18px;min-width:0}
+.bricks b{background:#243d79;color:white;padding:10px 0}
+#expression{padding:13px;background:#eef4ff;border-radius:14px;font-size:24px;overflow-wrap:anywhere}
+.keys button,.reasons button{width:auto;flex:1;margin:0;padding:12px 4px;font-size:18px;background:#e3ecff;color:#1b3f8a}
+.keys.ops button{background:#5e43ac;color:white}
+.reasons{display:grid;gap:6px}
+#board button[aria-pressed=true]{color:white;background:#136353}
+#board button:disabled{opacity:.28}
+.grid{margin:auto;display:grid;grid-template-columns:repeat(var(--n),1fr);width:min(100%,calc(var(--n)*60px));border:2px solid #2d4380}
+.grid div{display:grid;place-items:center;aspect-ratio:1;border:1px solid #ccdaeb;background:#e3edff;font-size:20px;min-width:0}
+#board .grid input{width:100%;height:100%;padding:0;background:white;border:0;border-radius:0;outline-offset:-3px}
+#game{padding:16px}
+#category{font-size:18px;margin-top:6px}
+#tip{margin-top:8px}
+#submit{margin-top:9px}
+#feedback{margin-top:8px;font-size:15px;min-height:36px}
+@media(max-width:500px){#game{padding:10px}.stats div{padding:4px}progress{margin:4px auto}.stats b{font-size:20px}}
+</style>
+</head>
+<body>
+<header><h1>Знайди зайве</h1></header>
+<main>
+<nav><a href="index.html" id="back">До тренажерів з математики</a></nav>
+<section id="check" hidden>
+<h2>Перевірка підключення</h2>
+<p>Тестовий запис «ТЕСТ-odd» містить три правильні відповіді.</p><button id="testSend">Надіслати тестовий запис</button>
+</section>
+<section id="intro">
+<h2>Тренування на 5 хвилин</h2>
+<p>Вибери зайве число та правило, яке підходить усім чотирьом іншим числам.</p><div id="quick">2, 4, 7, 8, 10. Зайве 7, решта парні.</div><form id="setup" autocomplete="off"><input type="hidden" id="variant" value="-1"><label for="student">Ім’я або код учня</label>
+<input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
+<label for="group">Клас (за бажанням)</label>
+<input id="group" maxlength="12" placeholder="Наприклад, 5-А">
+<button>Почати тренування</button>
+</form>
+<small>Учитель бачить ім’я або код, клас, відповіді та кількість виходів зі сторінки. Перехід на іншу вкладку, згортання або блокування екрана може зарахуватися як вихід. Таймер не зупиняється.</small>
+</section>
+<section id="game" hidden>
+<div class="row"><strong id="topic"></strong><b id="clock" class="time">5:00</b></div>
+<progress id="bar" max="300" value="300" aria-label="Залишок часу"></progress>
+<div class="stats">
+<div class="good">Правильно<b id="right">0</b></div>
+<div class="bad">Неправильно<b id="wrong">0</b></div>
+</div>
+<form id="play" autocomplete="off">
+<span id="category"></span>
+<div id="board"></div><p id="tip" role="alert"></p><button id="submit">Перевірити</button></form><p id="feedback" aria-live="polite"></p>
+</section>
+<section id="end" hidden>
+<h2 tabindex="-1" id="title">Час вийшов!</h2>
+<p id="summary"></p>
+<div class="stats">
+<div class="good">Правильно<b id="finalRight"></b></div>
+<div class="bad">Неправильно<b id="finalWrong"></b></div>
+</div>
+<p id="delivery" role="status" aria-live="polite"></p>
+<button id="retry" hidden>Повторити надсилання</button>
+<h2 id="review"></h2>
+<ul id="mistakes"></ul>
+<button id="again">Тренуватися ще раз</button>
+</section>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const duration = 300; // Тривалість у секундах
+let deadline, timer, question, pool, answers, correct;
+
+function show(id) {
+  for (const page of ['intro','game','end']) byId(page).hidden = page !== id;
+  document.body.classList.toggle('running', id === 'game');
+}
+
+const topics16={
+ elapsed:['Додавання й віднімання часу',20,['Додавання','Віднімання']],
+ shapes:['Периметр і площа',20,['Периметр прямокутника','Периметр трикутника','Периметр квадрата','Площа квадрата','Площа прямокутника']],
+ target:['Отримай задане число',8,[]],
+ pyramid:['Числова піраміда',6,['Додавання','Віднімання','Множення','Ділення']],
+ magic:['Магічний квадрат',6,['3×3','4×4']],
+ patterns:['Логічні послідовності',15,[]],
+ odd:['Знайди зайве',15,[]],
+ chains:['Математичні ланцюжки',10,[]],
+ sudoku:['Судоку',5,['4×4','6×6']]
+};
+const ops16=['+','−','×','÷'];
+function task16(mode,id){
+ if(!Number.isInteger(id)||id<0||id>=480)throw Error('Завдання');
+ let seed=12345+id*197;
+ function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed*n/4294967296)}
+ function shuffle(a){for(let j=a.length-1;j>0;j--){let k=rnd(j+1);[a[k],a[j]]=[a[j],a[k]]}return a}
+ const range=n=>Array.from({length:n},(_,i)=>i), variants=topics16[mode][2],k=id%(variants.length||1);
+ let q={label:variants[k]||topics16[mode][0],why:'',a:[]};
+ if(mode==='elapsed'){
+  let x=60*(3+rnd(8))+rnd(60),y=60*rnd(3)+1+rnd(59),t=k?x-y:x+y;
+  const fmt=z=>Math.floor(z/60)+' год '+z%60+' хв';
+  q.text=fmt(x)+(k?' − ':' + ')+fmt(y);
+  q.a=[Math.floor(t/60),t%60];q.why='1 год = 60 хв. '+x+(k?' − ':' + ')+y+' = '+t+' хв = '+fmt(t)+'.';
+ }else if(mode==='shapes'){
+  let a=3+rnd(10),b=2+rnd(10);if(a===b)b++;
+  let c=Math.abs(a-b)+1+rnd(2*Math.min(a,b)-1);
+  q.kind=k;q.sides=[a,b,c];q.unit=k>=3?'см²':'см';
+  q.text=q.label+' · '+[a+' × '+b,[a,b,c].join(', '),a,a,a+' × '+b][k]+' см';
+  q.a=[[2*(a+b),a+b+c,a*4,a*a,a*b][k]];
+  q.why=['2 × ('+a+' + '+b+')',a+' + '+b+' + '+c,'4 × '+a,a+' × '+a,a+' × '+b][k]+' = '+q.a[0]+' '+q.unit;
+ }else if(mode==='target'){
+  let nums=shuffle(range(9).map(n=>n+1)).slice(0,4),[a,b,c,d]=nums;
+  if(a<b)[a,b]=[b,a];
+  let choices=[[[a,'×',b,'+',c],a*b+c],[[a,'×',b,'+',c,'+',d],a*b+c+d],[['(',a,'+',b,')','×',c],(a+b)*c],[['(',a,'−',b,')','×',c,'+',d],(a-b)*c+d],[[a,'×',c,'+',b,'−',d],a*c+b-d]];
+  let pool=choices.filter(t=>t[1]>=10&&t[1]<=100);
+  [q.a,q.goal]=pool[rnd(pool.length)]||[[a,'+',b,'+',c,'+',d],a+b+c+d];
+  q.nums=nums;q.text=nums.join(', ')+' → '+q.goal;q.why='Один зі способів — '+q.a.join(' ')+' = '+q.goal;
+ }else if(mode==='pyramid'){
+  const n=3+Math.floor(id/4)%3;
+  let rows=[];
+  if(k===0||k===2){
+   let row=range(n).map(()=>1+rnd(k===0?12:n===3?4:2));
+   if(k===2&&n===5){row=[1,1,1,1,1];row[rnd(3)+1]=2;row[0]=2+rnd(2)}
+   if(k===2&&row.every(x=>x===1))row[0]=3;
+   rows=[row];while(row.length>1){row=row.slice(1).map((b,i)=>k?row[i]*b:row[i]+b);rows.unshift(row)}
+  }else{
+   rows=[[k===1?1+rnd(9):2+rnd(5)]];
+   for(let r=1;r<n;r++){
+    let prev=rows[r-1],next=[k===1?1+rnd(8):r===n-1?2+rnd(4):r===n-2?1+rnd(3):1];
+    for(let j=r-1;j>=0;j--)next.unshift(k===1?prev[j]+next[0]:prev[j]*next[0]);
+    rows.push(next);
+   }
+  }
+  q.rows=rows;q.op=ops16[k];q.a=rows.slice(0,-1).reverse().flat();q.text=q.label+' · '+rows[rows.length-1].join(', ');
+  q.why='Знизу вгору, зліва направо. '+rows.slice(0,-1).reverse().map(r=>r.join('  ')).join(' → ');
+ }else if(mode==='sudoku'||mode==='magic'){
+  const su=mode==='sudoku',n=su?(k?6:4):3+k;
+  let cells=[],holes=[];
+  if(su){
+   let digits=shuffle(range(n).map(i=>i+1)),w=n/2;
+   function groups(size){return shuffle(range(n/size)).flatMap(g=>shuffle(range(size)).map(t=>g*size+t))}
+   let rr=groups(2),cc=groups(w);
+   cells=rr.flatMap(r=>cc.map(c=>digits[(r*w+Math.floor(r/2)+c)%n]));
+   const block=i=>Math.floor(i/(2*n))*2+Math.floor(i%n/w);
+   const near=(i,j)=>Math.floor(i/n)===Math.floor(j/n)||i%n===j%n||block(i)===block(j);
+   // Each removed digit can be recovered in reverse order as the only possible digit.
+   for(let i of shuffle(range(n*n))){
+    let known=cells.filter((v,j)=>j!==i&&!holes.includes(j)&&near(i,j));
+    if(new Set(known).size===n-1)holes.push(i);
+    if(holes.length===(k?17:8))break;
+   }
+   q.rule='Цифри 1–'+n+' без повторень у рядках, стовпцях і блоках 2×'+w+'.';
+  }else{
+   const base=k?[16,2,3,13,5,11,10,8,9,7,6,12,4,14,15,1]:[8,1,6,3,5,7,4,9,2];
+   let start=1+rnd(6),step=[1,1,2,3][rnd(4)],flip=rnd(2),vert=rnd(2),trans=rnd(2);
+   cells=range(n*n).map(i=>{let r=Math.floor(i/n),c=i%n;if(flip)c=n-1-c;if(vert)r=n-1-r;return start+step*(base[trans?c*n+r:r*n+c]-1)});
+   let sum=cells.slice(0,n).reduce((a,b)=>a+b);
+   q.rule='Сума кожного рядка, стовпця й обох діагоналей — '+sum+'. '+(step===1?'Числа від '+start+' до '+(start+n*n-1):'Числа '+start+', '+(start+step)+', …, '+(start+step*(n*n-1))+' (крок '+step+')')+' без повторень.';
+   let rs=shuffle(range(n)),cs=shuffle(range(n));
+   rs.forEach((r,i)=>{holes.push(r*n+cs[i]);if(i)holes.push(r*n+cs[i-1])});
+  }
+  holes.sort((a,b)=>a-b);q.n=n;q.cells=cells;q.holes=holes;q.a=holes.map(i=>cells[i]);
+  q.text=n+'×'+n+' '+(su?'':q.rule+' ')+range(n).map(r=>cells.slice(r*n,r*n+n).map((x,c)=>holes.includes(r*n+c)?'□':x).join(' ')).join(' / ');
+  q.why='Рядки згори вниз. '+range(n).map(r=>cells.slice(r*n,r*n+n).join(' ')).join(' / ');
+ }else if(mode==='patterns'){
+  const a=1+rnd(12),b=2+rnd(6),c=b+1+rnd(4),type=id%6;
+  let seq=[type===1?a+6*b:a];
+  for(let j=1;j<7;j++)seq.push([seq[j-1]+b,seq[j-1]-b,seq[j-1]+(j%2?b:c),seq[j-1]+j,seq[j-1]*2,j===1?a+b:seq[j-1]+seq[j-2]][type]);
+  q.why=['Додавай '+b+'.','Віднімай '+b+'.','По черзі додавай '+b+' і '+c+'.','Додавай по черзі 1, 2, 3, 4, 5, 6.','Щоразу множ на 2.','Додавай два попередні числа.'][type];
+  q.a=seq.slice(5);q.text=seq.slice(0,5).join(', ');q.label='Продовж ряд двома числами';
+ }else if(mode==='odd'){
+  const tests=[['Парні',v=>v%2===0],['Непарні',v=>v%2===1],['Кратні 3',v=>v%3===0],['Кратні 5',v=>v%5===0],['Кратні 9',v=>v%9===0],['Квадрати чисел',v=>Number.isInteger(Math.sqrt(v))]];
+  let [rule,test]=tests[id%tests.length],all=range(99).map(x=>x+2);
+  let rest=shuffle(all.filter(test)).slice(0,4),bad=shuffle(all.filter(x=>!test(x)))[0];
+  let options=shuffle(tests.filter(([name,f])=>name!==rule&&[...rest,bad].filter(f).length!==4)).slice(0,2);
+  q.options=shuffle([rule,...options.map(x=>x[0])]);q.values=shuffle([...rest,bad]);
+  q.text=q.values.join(', ');q.a=[bad,q.options.indexOf(rule)];q.why='Решта чисел — '+rule.toLowerCase()+'.';q.label='Яке число зайве?';
+ }else if(mode==='chains'){
+  let x=2+rnd(18);q.start=x;q.steps=[];
+  for(let op of [...shuffle(range(4)),rnd(4)]){
+   let b=1+rnd(9);
+   if(op===1)b=1+rnd(Math.min(15,x-1));
+   if(op===2)b=2+rnd(3);
+   if(op===3)b=shuffle(range(9).map(i=>2+i).filter(y=>x%y===0))[0]||x;
+   q.steps.push(ops16[op]+' '+b);x=[x+b,x-b,x*b,x/b][op];q.a.push(x);
+  }
+  q.text=q.start+' → '+q.steps.join(' → ');q.why='Кожну дію виконуй з попереднім результатом.';
+ }
+ return q;
+}
+function expr16(q,v){
+ if(!Array.isArray(v)||!v.length||v.length>21)return null;
+ const available=q.nums.slice();let i=0;
+ function atom(){
+  const t=v[i++];
+  if(t==='('){let x=sum();if(v[i++]!==')')throw Error();return x}
+  const j=available.indexOf(t);if(j<0)throw Error();available.splice(j,1);return t;
+ }
+ function product(){let x=atom();while(v[i]==='×'||v[i]==='÷'){let op=v[i++],y=atom();if(op==='÷'&&!y)throw Error();x=op==='×'?x*y:x/y}return x}
+ function sum(){let x=product();while(v[i]==='+'||v[i]==='−'){let op=v[i++],y=product();x+=op==='+'?y:-y}return x}
+ try{let out=sum();return i===v.length?out:null}catch(e){return null}
+}
+function judge16(q,v){
+ if(q.goal)return Math.abs(expr16(q,v)-q.goal)<1e-8;
+ return q.a.length===v.length&&q.a.every((x,i)=>x===v[i]);
+}
+function fmt16(q,v){
+ if(q.goal)return v.join(' ');
+ if(q.options)return v[0]+' ('+q.options[v[1]]+')';
+ if(q.text.includes('год'))return v[0]+' год '+v[1]+' хв';
+ return v.join(' · ')+(q.unit?' '+q.unit:'');
+}
+
+const mode='odd';
+const el=byId,meta=topics16[mode],board=el('board');
+let q,tokens,oddPick,filter16;
+function makePool(){
+ const ids=[],seen=new Set();
+ for(let i=0;i<480;i++)if(filter16<0||i%meta[2].length===filter16)ids.push(i);
+ for(let j=ids.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[ids[k],ids[j]]=[ids[j],ids[k]]}
+ return ids.filter(i=>{const text=task16(mode,i).text;if(seen.has(text))return false;seen.add(text);return true});
+}
+function diagram(q){
+ const [a,b,c]=q.sides,t=q.kind===1,s=q.kind===2||q.kind===3;
+ let h=s?108:76,w=s?108:172;
+ const label=(x,y,v)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="16" font-weight="bold" fill="#1b386d">'+v+' см</text>';
+ let X=24,Y=140;
+ if(t){
+  let x=(a*a+c*c-b*b)/(2*c),y=Math.sqrt(a*a-x*x);
+  const scale=Math.min(175/(Math.max(x,c)-Math.min(0,x)),105/y);
+  X=150-(Math.max(x,c)+Math.min(0,x))*scale/2;w=c*scale;
+  let u=X+x*scale,v=Y-y*scale;
+  return '<svg viewBox="0 0 300 175"><polygon points="'+X+',140 '+u+','+v+' '+(X+w)+',140" fill="#dbeafe" stroke="#2062bb" stroke-width="3"/>'+label(X+w/2,164,c)+label((X+u)/2-28,(140+v)/2,a)+label((X+w+u)/2+28,(140+v)/2,b)+'</svg>';
+ }
+ X=135-w/2;
+ return '<svg viewBox="0 0 300 175"><rect x="'+X+'" y="'+(Y-h)+'" width="'+w+'" height="'+h+'" fill="#dbeafe" stroke="#2062bb" stroke-width="3"/>'+label(135,165,a)+label(X+w+29,Y-h/2+6,s?a:b)+'</svg>';
+}
+function field(label,len=4,style=''){
+ return '<input '+style+' required aria-label="'+label+'" inputmode="numeric" pattern="[0-9]+" maxlength="'+len+'" placeholder="?">';
+}
+function btn(label,act){return '<button type="button" data-action="'+act+'">'+label+'</button>'}
+function render(){
+ let html='',desc=q.label;
+ if(mode==='elapsed')html='<h2>'+q.text+'</h2><div class="line">'+field('Години',2)+' год '+field('Хвилини',2)+' хв</div>';
+ if(mode==='shapes')html=diagram(q)+'<div>'+q.text+'</div><div class="line">'+field('Відповідь')+q.unit+'</div>';
+ if(mode==='patterns')html='<h2>'+q.text+', …</h2><div class="line">'+field('Шосте число')+field('Сьоме число')+'</div>';
+ if(mode==='chains'){
+  html='<div class="chain"><b>'+q.start+'</b>'+q.steps.map((s,i)=>'<span> → '+s+' → '+field('Крок '+(i+1))+'</span>').join('')+'</div>';
+  desc='Обчислюй зліва направо';
+ }
+ if(mode==='pyramid'){
+  desc=q.label+' · '+q.rows.length+' ряди';
+  if(q.rows.length===5)desc=q.label+' · 5 рядів';
+  html='<p>Верхня цеглинка = ліва '+q.op+' права</p>';
+  for(let r=0;r<q.rows.length;r++){
+   html+='<div class="bricks">'+q.rows[r].map((v,j)=>r===q.rows.length-1?'<b>'+v+'</b>':field('Ряд '+(r+1)+', місце '+(j+1),3,'data-order="'+((q.rows.length-1)*q.rows.length/2-(r+1)*(r+2)/2+j)+'"')).join('')+'</div>';
+  }
+ }
+ if(q.cells){
+  const n=q.n,w=n/2;
+  html='<p>'+q.rule+'</p><div class="grid" style="--n:'+n+'">'+q.cells.map((v,i)=>{
+   let style=mode==='sudoku'?'border-left:'+(i%n===w?3:1)+'px solid '+(i%n===w?'#2d4380':'#bdd0ed')+';border-top:'+(Math.floor(i/n)%2===0&&i>=n?3:1)+'px solid '+(Math.floor(i/n)%2===0&&i>=n?'#2d4380':'#bdd0ed'):'';
+   return '<div style="'+style+'">'+(q.holes.includes(i)?field('Ряд '+(1+Math.floor(i/n))+', стовпець '+(1+i%n),mode==='sudoku'?1:2):v)+'</div>';
+  }).join('')+'</div>';
+ }
+ if(mode==='target'){
+  desc='Отримай '+q.goal;
+  html='<div id="expression" aria-live="polite">Склади вираз</div><div class="keys">'+q.nums.map(x=>btn(x,x)).join('')+'</div><div class="keys ops">'+[...ops16,'(',')'].map(x=>btn(x,x)).join('')+'</div><div class="keys">'+btn('↶ Назад','undo')+btn('Очистити','clear')+'</div><small>Кожне число можна взяти один раз. Можна використати частину чисел.</small>';
+ }
+ if(mode==='odd')html='<div class="keys">'+q.values.map(v=>btn(v,v)).join('')+'</div><p>Що об’єднує решту чисел?</p><div class="reasons">'+q.options.map((v,i)=>btn(v,'r'+i)).join('')+'</div>';
+ board.innerHTML=html;el('category').textContent=desc;el('tip').textContent='';
+ const inputs=ordered();
+ inputs.forEach((x,i)=>{x.tabIndex=0;x.onkeydown=e=>{if(e.key==='Enter'&&i+1<inputs.length){e.preventDefault();inputs[i+1].focus()}};x.oninput=()=>{if(mode==='sudoku'&&x.value&&inputs[i+1])inputs[i+1].focus()}});
+ if(inputs.length&&window.innerWidth>700)inputs[0].focus({preventScroll:true});
+}
+function ordered(){return Array.from(board.querySelectorAll('input')).sort((a,b)=>(+a.dataset.order||0)-(+b.dataset.order||0))}
+board.onclick=e=>{
+ const x=e.target.dataset.action;if(!x)return;
+ if(mode==='target'){
+  if(x==='undo')tokens.pop();else if(x==='clear')tokens=[];else if(tokens.length<21)tokens.push(/^\d+$/.test(x)?Number(x):x);
+  el('expression').textContent=tokens.join(' ')||'Склади вираз';
+  board.querySelectorAll('button').forEach(b=>b.disabled=tokens.includes(Number(b.dataset.action)));
+ }else if(mode==='odd'){
+  oddPick[x.startsWith('r')?1:0]=Number(x.replace('r',''));
+  board.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String([String(oddPick[0]),'r'+oddPick[1]].includes(b.dataset.action))));
+ }
+ el('tip').textContent='';
+};
+function next(){
+ if(!pool.length){pool=makePool();if(question===pool.at(-1))pool.reverse()}
+ question=pool.pop();q=task16(mode,question);tokens=[];oddPick=[null,null];render();
+}
+el('play').onsubmit=e=>{
+ e.preventDefault();if(timer==null)return;if(Date.now()>=deadline)return finish();
+ const v=mode==='target'?tokens:mode==='odd'?oddPick:ordered().map(x=>Number(x.value));
+ const warn=s=>el('tip').textContent=s;
+ if(q.goal&&expr16(q,v)===null)return warn('Перевір числа, знаки й дужки. На нуль ділити не можна.');
+ if(q.options&&v.includes(null))return warn('Вибери число та правило.');
+ if(mode==='elapsed'&&v[1]>59)return warn('У полі хвилин введи від 0 до 59.');
+ if(mode==='sudoku'&&v.some(x=>x<1||x>q.n))return warn('Використовуй цифри від 1 до '+q.n+'.');
+ const ok=judge16(q,v);
+ answers.push({i:question,v,ok});if(ok)correct++;
+ updateCounts();el('feedback').className=ok?'good':'bad';
+ el('feedback').textContent=ok?'✓ Правильно!':('✗ '+(q.cells||q.rows||q.goal?q.why:'Правильна відповідь — '+fmt16(q,q.a)));
+ next();
+};
+function updateCounts() {
+  byId('right').textContent = correct;
+  byId('wrong').textContent = answers.length - correct;
+}
+
+function tick() {
+  if (timer == null) return;
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  byId('clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2,'0');
+  byId('bar').value = left;
+  if (!left) finish();
+}
+
+byId('setup').onsubmit = event => {
+  event.preventDefault();
+  if (timer != null || !byId('student').value.trim()) return;
+  filter16=Number(el('variant').value);el('topic').textContent=meta[0];
+  pool = [];
+  answers = [];
+  correct = 0;
+  question = null;
+  byId('feedback').textContent = '';
+  byId('feedback').className = '';
+  show('game');
+  updateCounts();
+  deadline = Date.now() + duration * 1000;
+  attempt = {id:crypto.randomUUID(), name:byId('student').value.trim(),
+    group:byId('group').value.trim(), trainer:mode,  exits:0};
+  away = false;
+  timer = setInterval(tick, 200);
+  recordActivity('start');
+  tick();
+  next();
+};
+
+function finish() {
+  if (timer == null) return;
+  clearInterval(timer);
+  timer = null;
+  const mistakes = answers.filter(row => !row.ok);
+  show('end');
+  byId('summary').textContent = [byId('student').value.trim(), byId('group').value.trim(),
+    byId('topic').textContent, 'Усього відповідей — ' + answers.length].filter(Boolean).join(' · ');
+  byId('finalRight').textContent = correct;
+  byId('finalWrong').textContent = mistakes.length;
+  byId('review').textContent = !answers.length ? 'Спробуй ще раз!' :
+    mistakes.length ? 'Розбір помилок' : 'Усі відповіді правильні!';
+  const list = byId('mistakes');
+  list.replaceChildren();
+  for(const {i,v} of mistakes){
+    const t=task16(mode,i),item=document.createElement('li');
+    for(const [tag,text] of [['strong',t.text],['span','Твоя відповідь — '+fmt16(t,v)],['div',t.cells||t.rows||t.goal?t.why:'Правильно — '+fmt16(t,t.a)+'. '+t.why]]){
+      const node=document.createElement(tag);node.textContent=text;item.append(node);
+    }
+    list.append(item);
+  }
+  byId('title').focus();
+  queueResult(byId('student').value.trim(), byId('group').value.trim(),
+    answers.map(({i,v}) => [i,v]));
+}
+
+byId('again').onclick = () => {
+  if (sending || (pending && !confirm('Запис не підтверджено. Почати заново без повторного надсилання?'))) return;
+  pending = null;
+  attempt = null;
+  if (byId('again').textContent === 'До тренування') {
+    location.replace(location.pathname);
+    return;
+  }
+  byId('setup').reset();
+  byId('mistakes').replaceChildren();
+  byId('summary').textContent = '';
+  answers = [];
+  show('intro');
+  byId('student').focus();
+};
+byId('back').onclick = event => {
+  if (timer != null && !confirm('Вийти з тренування? Поточні відповіді буде втрачено.')) event.preventDefault();
+};
+let attempt = null;
+let away = false;
+function recordActivity(phase) {
+  const body = JSON.stringify({...attempt, phase});
+  // У разі закриття сторінки браузер може завершити доставку у фоні.
+  try {
+    if (phase === 'hide' && navigator.sendBeacon && navigator.sendBeacon(endpoint,body)) return;
+  } catch {}
+  fetch(endpoint,{method:'POST',body,keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
+}
+function visibility(hidden) {
+  if (timer == null || !attempt) return;
+  if (Date.now() >= deadline) return finish();
+  if (hidden && !away) {
+    away = true;
+    attempt.exits++;
+    recordActivity('hide');
+  } else if (!hidden) {
+    away = false;
+    tick();
+  }
+}
+document.addEventListener('visibilitychange',()=>visibility(document.hidden));
+window.addEventListener('pagehide',()=>visibility(true));
+window.addEventListener('pageshow',()=>visibility(document.hidden));
+const endpoint = 'https://script.google.com/macros/s/AKfycbzpJG0-gibmMdB6LP4uTcZqbv5V5N4PAElNUTJLMM0loN_OftICSH5pBerZZaHsZfmy/exec';
+let pending = null;
+let sending = false;
+
+function queueResult(name, group, rows) {
+  const info = attempt || {id:crypto.randomUUID(), exits:0};
+  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: mode,  practiceAnswers: rows});
+  return sendResult();
+}
+
+async function sendResult() {
+  if (!pending || sending) return;
+  sending = true;
+  const status = byId('delivery');
+  status.className = '';
+  status.textContent = 'Надсилаємо результат… Залиш сторінку відкритою.';
+  byId('retry').hidden = true;
+  byId('again').disabled = true;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 40000);
+  try {
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {'Content-Type': 'text/plain;charset=UTF-8'},
+      body: pending,
+      credentials: 'omit',
+      redirect: 'follow',
+      referrerPolicy: 'no-referrer',
+      signal: controller.signal
+    });
+    if (!response.ok || (await response.json()).ok !== true) throw Error('Запис не підтверджено');
+    pending = null;
+    status.textContent = '✓ Результат збережено в таблиці вчителя.';
+    status.className = 'good';
+  } catch {
+    status.textContent = 'Запис не підтверджено. Перевір з’єднання та повтори надсилання, не закриваючи сторінку.';
+    status.className = 'bad';
+    byId('retry').hidden = false;
+  } finally {
+    clearTimeout(timeout);
+    sending = false;
+    byId('again').disabled = false;
+  }
+}
+
+byId('retry').onclick = sendResult;
+window.addEventListener('beforeunload', e => {
+  if (pending) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// Окремий тест з вигаданими даними. Звичайне тренування триває 300 секунд.
+if (new URLSearchParams(location.search).get('check') === '1') {
+  byId('intro').hidden = true;
+  byId('check').hidden = false;
+  byId('testSend').onclick = () => {
+    byId('check').hidden = true;
+    show('end');
+    byId('title').textContent = 'Перевірка підключення';
+    el('summary').textContent='ТЕСТ-odd · 3 відповіді';
+    el('finalRight').textContent=3;el('finalWrong').textContent=0;
+    el('again').textContent='До тренування';
+    return queueResult('ТЕСТ-odd','5-А',[0,1,2].map(i=>[i,task16(mode,i).a]));
+  };
+}
+</script></body></html>
