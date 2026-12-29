@@ -86,7 +86,7 @@ li span{display:block;color:#99501e}
 #submit{margin-top:9px}
 #feedback{margin-top:8px;font-size:15px;min-height:36px}
 @media(max-width:500px){#game{padding:10px}.stats div{padding:4px}progress{margin:4px auto}.stats b{font-size:20px}}
-</style>
+#series{font-size:clamp(21px,5vw,30px);line-height:1.6}#board input{width:96px}#variant{margin-bottom:8px}</style>
 </head>
 <body>
 <header><h1>Логічні послідовності</h1></header>
@@ -98,7 +98,7 @@ li span{display:block;color:#99501e}
 </section>
 <section id="intro">
 <h2>Тренування на 5 хвилин</h2>
-<p>Знайди правило й запиши наступні два числа в окремі поля.</p><div id="quick">3, 6, 12, 24, 48 → 96, 192</div><form id="setup" autocomplete="off"><input type="hidden" id="variant" value="-1"><label for="student">Ім’я або код учня</label>
+<p>Знайди правило й запиши наступні два числа в окремі поля.</p><div id="quick">3, 6, 12, 24, 48 → 96, 192</div><form id="setup" autocomplete="off"><label for="variant">Рівень складності</label><select id="variant"><option value="0">Усі рівні</option><option value="1">Легкий</option><option value="2">Середній</option><option value="3">Складний</option></select><label for="student">Ім’я або код учня</label>
 <input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
 <label for="group">Клас (за бажанням)</label>
 <input id="group" maxlength="12" placeholder="Наприклад, 5-А">
@@ -115,7 +115,9 @@ li span{display:block;color:#99501e}
 </div>
 <form id="play" autocomplete="off">
 <span id="category"></span>
-<div id="board"></div><p id="tip" role="alert"></p><button id="submit">Перевірити</button></form><p id="feedback" aria-live="polite"></p>
+<div id="board"><h2 id="series" aria-live="polite"></h2><div class="line">
+<input id="num1" required inputmode="numeric" maxlength="4" pattern="[0-9]+" placeholder="?" aria-label="Перше наступне число" enterkeyhint="next">
+<input id="num2" required inputmode="numeric" maxlength="4" pattern="[0-9]+" placeholder="?" aria-label="Друге наступне число" enterkeyhint="send"></div></div><p id="tip" role="alert"></p><button id="submit">Перевірити</button></form><p id="feedback" aria-live="polite"></p>
 </section>
 <section id="end" hidden>
 <h2 tabindex="-1" id="title">Час вийшов!</h2>
@@ -142,231 +144,97 @@ function show(id) {
   document.body.classList.toggle('running', id === 'game');
 }
 
-const topics16={
- elapsed:['Додавання й віднімання часу',20,['Додавання','Віднімання']],
- shapes:['Периметр і площа',20,['Периметр прямокутника','Периметр трикутника','Периметр квадрата','Площа квадрата','Площа прямокутника']],
- target:['Отримай задане число',8,[]],
- pyramid:['Числова піраміда',6,['Додавання','Віднімання','Множення','Ділення']],
- magic:['Магічний квадрат',6,['3×3','4×4']],
- patterns:['Логічні послідовності',15,[]],
- odd:['Знайди зайве',15,[]],
- chains:['Математичні ланцюжки',10,[]],
- sudoku:['Судоку',5,['4×4','6×6']]
-};
-const ops16=['+','−','×','÷'];
-function task16(mode,id){
- if(!Number.isInteger(id)||id<0||id>=480)throw Error('Завдання');
- let seed=12345+id*197;
- function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed*n/4294967296)}
- function shuffle(a){for(let j=a.length-1;j>0;j--){let k=rnd(j+1);[a[k],a[j]]=[a[j],a[k]]}return a}
- const range=n=>Array.from({length:n},(_,i)=>i), variants=topics16[mode][2],k=id%(variants.length||1);
- let q={label:variants[k]||topics16[mode][0],why:'',a:[]};
- if(mode==='elapsed'){
-  let x=60*(3+rnd(8))+rnd(60),y=60*rnd(3)+1+rnd(59),t=k?x-y:x+y;
-  const fmt=z=>Math.floor(z/60)+' год '+z%60+' хв';
-  q.text=fmt(x)+(k?' − ':' + ')+fmt(y);
-  q.a=[Math.floor(t/60),t%60];q.why='1 год = 60 хв. '+x+(k?' − ':' + ')+y+' = '+t+' хв = '+fmt(t)+'.';
- }else if(mode==='shapes'){
-  let a=3+rnd(10),b=2+rnd(10);if(a===b)b++;
-  let c=Math.abs(a-b)+1+rnd(2*Math.min(a,b)-1);
-  q.kind=k;q.sides=[a,b,c];q.unit=k>=3?'см²':'см';
-  q.text=q.label+' · '+[a+' × '+b,[a,b,c].join(', '),a,a,a+' × '+b][k]+' см';
-  q.a=[[2*(a+b),a+b+c,a*4,a*a,a*b][k]];
-  q.why=['2 × ('+a+' + '+b+')',a+' + '+b+' + '+c,'4 × '+a,a+' × '+a,a+' × '+b][k]+' = '+q.a[0]+' '+q.unit;
- }else if(mode==='target'){
-  let nums=shuffle(range(9).map(n=>n+1)).slice(0,4),[a,b,c,d]=nums;
-  if(a<b)[a,b]=[b,a];
-  let choices=[[[a,'×',b,'+',c],a*b+c],[[a,'×',b,'+',c,'+',d],a*b+c+d],[['(',a,'+',b,')','×',c],(a+b)*c],[['(',a,'−',b,')','×',c,'+',d],(a-b)*c+d],[[a,'×',c,'+',b,'−',d],a*c+b-d]];
-  let pool=choices.filter(t=>t[1]>=10&&t[1]<=100);
-  [q.a,q.goal]=pool[rnd(pool.length)]||[[a,'+',b,'+',c,'+',d],a+b+c+d];
-  q.nums=nums;q.text=nums.join(', ')+' → '+q.goal;q.why='Один зі способів — '+q.a.join(' ')+' = '+q.goal;
- }else if(mode==='pyramid'){
-  const n=3+Math.floor(id/4)%3;
-  let rows=[];
-  if(k===0||k===2){
-   let row=range(n).map(()=>1+rnd(k===0?12:n===3?4:2));
-   if(k===2&&n===5){row=[1,1,1,1,1];row[rnd(3)+1]=2;row[0]=2+rnd(2)}
-   if(k===2&&row.every(x=>x===1))row[0]=3;
-   rows=[row];while(row.length>1){row=row.slice(1).map((b,i)=>k?row[i]*b:row[i]+b);rows.unshift(row)}
-  }else{
-   rows=[[k===1?1+rnd(9):2+rnd(5)]];
-   for(let r=1;r<n;r++){
-    let prev=rows[r-1],next=[k===1?1+rnd(8):r===n-1?2+rnd(4):r===n-2?1+rnd(3):1];
-    for(let j=r-1;j>=0;j--)next.unshift(k===1?prev[j]+next[0]:prev[j]*next[0]);
-    rows.push(next);
-   }
+const levels17=['Усі рівні','Легкий','Середній','Складний'];
+function series17_(id){
+ const idx=id-480,t=1+Math.floor(idx/12),j=idx%12;
+ if(!Number.isInteger(id)||idx<0||t>24||j>=([17,20].includes(t)?5:12))throw Error('Номер ряду');
+ const a=j+1,b=2+j%6,c=2+(j*3)%7;
+ let seq=[],why='';
+ function repeat(x,ops,count=6){
+  seq=[x];
+  for(let i=0;i<count;i++){
+   const [op,n]=ops[i%ops.length];
+   x=op==='+'?x+n:op==='−'?x-n:op==='×'?x*n:x/n;
+   seq.push(x);
   }
-  q.rows=rows;q.op=ops16[k];q.a=rows.slice(0,-1).reverse().flat();q.text=q.label+' · '+rows[rows.length-1].join(', ');
-  q.why='Знизу вгору, зліва направо. '+rows.slice(0,-1).reverse().map(r=>r.join('  ')).join(' → ');
- }else if(mode==='sudoku'||mode==='magic'){
-  const su=mode==='sudoku',n=su?(k?6:4):3+k;
-  let cells=[],holes=[];
-  if(su){
-   let digits=shuffle(range(n).map(i=>i+1)),w=n/2;
-   function groups(size){return shuffle(range(n/size)).flatMap(g=>shuffle(range(size)).map(t=>g*size+t))}
-   let rr=groups(2),cc=groups(w);
-   cells=rr.flatMap(r=>cc.map(c=>digits[(r*w+Math.floor(r/2)+c)%n]));
-   const block=i=>Math.floor(i/(2*n))*2+Math.floor(i%n/w);
-   const near=(i,j)=>Math.floor(i/n)===Math.floor(j/n)||i%n===j%n||block(i)===block(j);
-   // Each removed digit can be recovered in reverse order as the only possible digit.
-   for(let i of shuffle(range(n*n))){
-    let known=cells.filter((v,j)=>j!==i&&!holes.includes(j)&&near(i,j));
-    if(new Set(known).size===n-1)holes.push(i);
-    if(holes.length===(k?17:8))break;
-   }
-   q.rule='Цифри 1–'+n+' без повторень у рядках, стовпцях і блоках 2×'+w+'.';
-  }else{
-   const base=k?[16,2,3,13,5,11,10,8,9,7,6,12,4,14,15,1]:[8,1,6,3,5,7,4,9,2];
-   let start=1+rnd(6),step=[1,1,2,3][rnd(4)],flip=rnd(2),vert=rnd(2),trans=rnd(2);
-   cells=range(n*n).map(i=>{let r=Math.floor(i/n),c=i%n;if(flip)c=n-1-c;if(vert)r=n-1-r;return start+step*(base[trans?c*n+r:r*n+c]-1)});
-   let sum=cells.slice(0,n).reduce((a,b)=>a+b);
-   q.rule='Сума кожного рядка, стовпця й обох діагоналей — '+sum+'. '+(step===1?'Числа від '+start+' до '+(start+n*n-1):'Числа '+start+', '+(start+step)+', …, '+(start+step*(n*n-1))+' (крок '+step+')')+' без повторень.';
-   let rs=shuffle(range(n)),cs=shuffle(range(n));
-   rs.forEach((r,i)=>{holes.push(r*n+cs[i]);if(i)holes.push(r*n+cs[i-1])});
-  }
-  holes.sort((a,b)=>a-b);q.n=n;q.cells=cells;q.holes=holes;q.a=holes.map(i=>cells[i]);
-  q.text=n+'×'+n+' '+(su?'':q.rule+' ')+range(n).map(r=>cells.slice(r*n,r*n+n).map((x,c)=>holes.includes(r*n+c)?'□':x).join(' ')).join(' / ');
-  q.why='Рядки згори вниз. '+range(n).map(r=>cells.slice(r*n,r*n+n).join(' ')).join(' / ');
- }else if(mode==='patterns'){
-  const a=1+rnd(12),b=2+rnd(6),c=b+1+rnd(4),type=id%6;
-  let seq=[type===1?a+6*b:a];
-  for(let j=1;j<7;j++)seq.push([seq[j-1]+b,seq[j-1]-b,seq[j-1]+(j%2?b:c),seq[j-1]+j,seq[j-1]*2,j===1?a+b:seq[j-1]+seq[j-2]][type]);
-  q.why=['Додавай '+b+'.','Віднімай '+b+'.','По черзі додавай '+b+' і '+c+'.','Додавай по черзі 1, 2, 3, 4, 5, 6.','Щоразу множ на 2.','Додавай два попередні числа.'][type];
-  q.a=seq.slice(5);q.text=seq.slice(0,5).join(', ');q.label='Продовж ряд двома числами';
- }else if(mode==='odd'){
-  const tests=[['Парні',v=>v%2===0],['Непарні',v=>v%2===1],['Кратні 3',v=>v%3===0],['Кратні 5',v=>v%5===0],['Кратні 9',v=>v%9===0],['Квадрати чисел',v=>Number.isInteger(Math.sqrt(v))]];
-  let [rule,test]=tests[id%tests.length],all=range(99).map(x=>x+2);
-  let rest=shuffle(all.filter(test)).slice(0,4),bad=shuffle(all.filter(x=>!test(x)))[0];
-  let options=shuffle(tests.filter(([name,f])=>name!==rule&&[...rest,bad].filter(f).length!==4)).slice(0,2);
-  q.options=shuffle([rule,...options.map(x=>x[0])]);q.values=shuffle([...rest,bad]);
-  q.text=q.values.join(', ');q.a=[bad,q.options.indexOf(rule)];q.why='Решта чисел — '+rule.toLowerCase()+'.';q.label='Яке число зайве?';
- }else if(mode==='chains'){
-  let x=2+rnd(18);q.start=x;q.steps=[];
-  for(let op of [...shuffle(range(4)),rnd(4)]){
-   let b=1+rnd(9);
-   if(op===1)b=1+rnd(Math.min(15,x-1));
-   if(op===2)b=2+rnd(3);
-   if(op===3)b=shuffle(range(9).map(i=>2+i).filter(y=>x%y===0))[0]||x;
-   q.steps.push(ops16[op]+' '+b);x=[x+b,x-b,x*b,x/b][op];q.a.push(x);
-  }
-  q.text=q.start+' → '+q.steps.join(' → ');q.why='Кожну дію виконуй з попереднім результатом.';
+  const s=ops.map(([op,n])=>op+n).join(', ');
+  why=(ops.length===1?'На кожному кроці виконуй дію ':'Повторюй дії по черзі — ')+s+'.';
  }
- return q;
-}
-function expr16(q,v){
- if(!Array.isArray(v)||!v.length||v.length>21)return null;
- const available=q.nums.slice();let i=0;
- function atom(){
-  const t=v[i++];
-  if(t==='('){let x=sum();if(v[i++]!==')')throw Error();return x}
-  const j=available.indexOf(t);if(j<0)throw Error();available.splice(j,1);return t;
+ switch(t){
+ case 1:repeat(a*2,[['+',b]]);break;
+ case 2:repeat(a+6*b,[['−',b]]);break;
+ case 3:repeat(a,[['×',2]]);break;
+ case 4:repeat(a*64,[['÷',2]]);break;
+ case 5:repeat(a+4,[['+',b+3],['−',b]]);break;
+ case 6:repeat(a+2,[['×',2],['+',c]]);break;
+ case 7:repeat(a+3,[['×',3],['−',b]]);break;
+ case 8:repeat(8*(a+1)+2*b,[['÷',2],['+',b]]);break;
+ case 9:repeat(8*(a+1)+14*b,[['÷',2],['−',b]]);break;
+ case 10:repeat(8*a,[['×',3],['÷',2]]);break;
+ case 11:repeat(a,[['+',b],['+',b+3]]);break;
+ case 12:repeat(a+6*b+9,[['−',b],['−',b+3]]);break;
+ case 13:case 14:case 15:case 16:{
+  const sign=t===14?'−':'+';
+  const steps=Array.from({length:6},(_,i)=>[sign,t===16?10-i:t===15?2*(i+1):i+1]);
+  repeat(t===14?30+2*a:a,steps);
+  why='Кроки по черзі — '+steps.map(v=>v.join('')).join(', ')+'.';break;
  }
- function product(){let x=atom();while(v[i]==='×'||v[i]==='÷'){let op=v[i++],y=atom();if(op==='÷'&&!y)throw Error();x=op==='×'?x*y:x/y}return x}
- function sum(){let x=product();while(v[i]==='+'||v[i]==='−'){let op=v[i++],y=product();x+=op==='+'?y:-y}return x}
- try{let out=sum();return i===v.length?out:null}catch(e){return null}
-}
-function judge16(q,v){
- if(q.goal)return Math.abs(expr16(q,v)-q.goal)<1e-8;
- return q.a.length===v.length&&q.a.every((x,i)=>x===v[i]);
-}
-function fmt16(q,v){
- if(q.goal)return v.join(' ');
- if(q.options)return v[0]+' ('+q.options[v[1]]+')';
- if(q.text.includes('год'))return v[0]+' год '+v[1]+' хв';
- return v.join(' · ')+(q.unit?' '+q.unit:'');
+ case 17:repeat(a,[['×',1],['×',2],['×',3],['×',4],['×',5]],5);
+  why='Множ послідовно на 1, 2, 3, 4 і 5.';break;
+ case 18:seq=[a,a+b];while(seq.length<7)seq.push(seq[seq.length-2]+seq[seq.length-1]);
+  why='Кожне нове число — сума двох попередніх.';break;
+ case 19:case 20:{
+  const p=t===19?2:3;
+  seq=Array.from({length:p===2?7:6},(_,i)=>(a+i)**p);
+  why=(p===2?'Квадрати':'Куби')+' послідовних чисел від '+a+' до '+(a+seq.length-1)+'.';break;
+ }
+ case 21:for(let i=0;i<4;i++)seq.push(a+i*(1+j%3),30+j+i*(5+j%4));
+  why='Непарні місця — окремий ряд із кроком +'+(1+j%3)+', парні — із кроком +'+(5+j%4)+'.';break;
+ case 22:case 23:seq=[t===22?a:a+1];while(seq.length<7)seq.push(2*seq[seq.length-1]+(t===22?1:-1));
+  why='Щоразу подвоюй число й '+(t===22?'додавай':'віднімай')+' 1.';break;
+ case 24:repeat(a+3,[['+',b],['×',2],['−',b+1]],8);break;
+ }
+ return {type:t,text:seq.slice(0,-2).join(', '),a:seq.slice(-2),why};
 }
 
-const mode='patterns';
-const el=byId,meta=topics16[mode],board=el('board');
-let q,tokens,oddPick,filter16;
+const mode='patterns',el=byId,board=el('board');
+let filter16=0,q,decks={};
+function shuffled17(items){
+ for(let i=items.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [items[i],items[j]]=[items[j],items[i]];
+ }
+ return items;
+}
 function makePool(){
- const ids=[],seen=new Set();
- for(let i=0;i<480;i++)if(filter16<0||i%meta[2].length===filter16)ids.push(i);
- for(let j=ids.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[ids[k],ids[j]]=[ids[j],ids[k]]}
- return ids.filter(i=>{const text=task16(mode,i).text;if(seen.has(text))return false;seen.add(text);return true});
+ const [lo,hi]=[[1,24],[1,4],[5,16],[17,24]][filter16];
+ const types=shuffled17(Array.from({length:hi-lo+1},(_,i)=>lo+i));
+ if(q&&types[types.length-1]===q.type)types.reverse();
+ return types;
 }
-function diagram(q){
- const [a,b,c]=q.sides,t=q.kind===1,s=q.kind===2||q.kind===3;
- let h=s?108:76,w=s?108:172;
- const label=(x,y,v)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="16" font-weight="bold" fill="#1b386d">'+v+' см</text>';
- let X=24,Y=140;
- if(t){
-  let x=(a*a+c*c-b*b)/(2*c),y=Math.sqrt(a*a-x*x);
-  const scale=Math.min(175/(Math.max(x,c)-Math.min(0,x)),105/y);
-  X=150-(Math.max(x,c)+Math.min(0,x))*scale/2;w=c*scale;
-  let u=X+x*scale,v=Y-y*scale;
-  return '<svg viewBox="0 0 300 175"><polygon points="'+X+',140 '+u+','+v+' '+(X+w)+',140" fill="#dbeafe" stroke="#2062bb" stroke-width="3"/>'+label(X+w/2,164,c)+label((X+u)/2-28,(140+v)/2,a)+label((X+w+u)/2+28,(140+v)/2,b)+'</svg>';
- }
- X=135-w/2;
- return '<svg viewBox="0 0 300 175"><rect x="'+X+'" y="'+(Y-h)+'" width="'+w+'" height="'+h+'" fill="#dbeafe" stroke="#2062bb" stroke-width="3"/>'+label(135,165,a)+label(X+w+29,Y-h/2+6,s?a:b)+'</svg>';
-}
-function field(label,len=4,style=''){
- return '<input '+style+' required aria-label="'+label+'" inputmode="numeric" pattern="[0-9]+" maxlength="'+len+'" placeholder="?">';
-}
-function btn(label,act){return '<button type="button" data-action="'+act+'">'+label+'</button>'}
-function render(){
- let html='',desc=q.label;
- if(mode==='elapsed')html='<h2>'+q.text+'</h2><div class="line">'+field('Години',2)+' год '+field('Хвилини',2)+' хв</div>';
- if(mode==='shapes')html=diagram(q)+'<div>'+q.text+'</div><div class="line">'+field('Відповідь')+q.unit+'</div>';
- if(mode==='patterns')html='<h2>'+q.text+', …</h2><div class="line">'+field('Шосте число')+field('Сьоме число')+'</div>';
- if(mode==='chains'){
-  html='<div class="chain"><b>'+q.start+'</b>'+q.steps.map((s,i)=>'<span> → '+s+' → '+field('Крок '+(i+1))+'</span>').join('')+'</div>';
-  desc='Обчислюй зліва направо';
- }
- if(mode==='pyramid'){
-  desc=q.label+' · '+q.rows.length+' ряди';
-  if(q.rows.length===5)desc=q.label+' · 5 рядів';
-  html='<p>Верхня цеглинка = ліва '+q.op+' права</p>';
-  for(let r=0;r<q.rows.length;r++){
-   html+='<div class="bricks">'+q.rows[r].map((v,j)=>r===q.rows.length-1?'<b>'+v+'</b>':field('Ряд '+(r+1)+', місце '+(j+1),3,'data-order="'+((q.rows.length-1)*q.rows.length/2-(r+1)*(r+2)/2+j)+'"')).join('')+'</div>';
-  }
- }
- if(q.cells){
-  const n=q.n,w=n/2;
-  html='<p>'+q.rule+'</p><div class="grid" style="--n:'+n+'">'+q.cells.map((v,i)=>{
-   let style=mode==='sudoku'?'border-left:'+(i%n===w?3:1)+'px solid '+(i%n===w?'#2d4380':'#bdd0ed')+';border-top:'+(Math.floor(i/n)%2===0&&i>=n?3:1)+'px solid '+(Math.floor(i/n)%2===0&&i>=n?'#2d4380':'#bdd0ed'):'';
-   return '<div style="'+style+'">'+(q.holes.includes(i)?field('Ряд '+(1+Math.floor(i/n))+', стовпець '+(1+i%n),mode==='sudoku'?1:2):v)+'</div>';
-  }).join('')+'</div>';
- }
- if(mode==='target'){
-  desc='Отримай '+q.goal;
-  html='<div id="expression" aria-live="polite">Склади вираз</div><div class="keys">'+q.nums.map(x=>btn(x,x)).join('')+'</div><div class="keys ops">'+[...ops16,'(',')'].map(x=>btn(x,x)).join('')+'</div><div class="keys">'+btn('↶ Назад','undo')+btn('Очистити','clear')+'</div><small>Кожне число можна взяти один раз. Можна використати частину чисел.</small>';
- }
- if(mode==='odd')html='<div class="keys">'+q.values.map(v=>btn(v,v)).join('')+'</div><p>Що об’єднує решту чисел?</p><div class="reasons">'+q.options.map((v,i)=>btn(v,'r'+i)).join('')+'</div>';
- board.innerHTML=html;el('category').textContent=desc;el('tip').textContent='';
- const inputs=ordered();
- inputs.forEach((x,i)=>{x.tabIndex=0;x.onkeydown=e=>{if(e.key==='Enter'&&i+1<inputs.length){e.preventDefault();inputs[i+1].focus()}};x.oninput=()=>{if(mode==='sudoku'&&x.value&&inputs[i+1])inputs[i+1].focus()}});
- if(inputs.length&&window.innerWidth>700)inputs[0].focus({preventScroll:true});
-}
-function ordered(){return Array.from(board.querySelectorAll('input')).sort((a,b)=>(+a.dataset.order||0)-(+b.dataset.order||0))}
-board.onclick=e=>{
- const x=e.target.dataset.action;if(!x)return;
- if(mode==='target'){
-  if(x==='undo')tokens.pop();else if(x==='clear')tokens=[];else if(tokens.length<21)tokens.push(/^\d+$/.test(x)?Number(x):x);
-  el('expression').textContent=tokens.join(' ')||'Склади вираз';
-  board.querySelectorAll('button').forEach(b=>b.disabled=tokens.includes(Number(b.dataset.action)));
- }else if(mode==='odd'){
-  oddPick[x.startsWith('r')?1:0]=Number(x.replace('r',''));
-  board.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String([String(oddPick[0]),'r'+oddPick[1]].includes(b.dataset.action))));
- }
- el('tip').textContent='';
-};
 function next(){
- if(!pool.length){pool=makePool();if(question===pool.at(-1))pool.reverse()}
- question=pool.pop();q=task16(mode,question);tokens=[];oddPick=[null,null];render();
+ if(!pool.length)pool=makePool();
+ const t=pool.pop();
+ if(!decks[t])decks[t]={ids:[],last:null};
+ const deck=decks[t];
+ if(!deck.ids.length){
+  deck.ids=shuffled17(Array.from({length:[17,20].includes(t)?5:12},(_,j)=>480+(t-1)*12+j));
+  if(deck.ids[deck.ids.length-1]===deck.last)deck.ids.reverse();
+ }
+ question=deck.last=deck.ids.pop();q=series17_(question);
+ el('series').textContent=q.text+', …';
+ el('tip').textContent='';
+ el('num1').value=el('num2').value='';
+ el('num1').focus({preventScroll:true});
 }
+el('num1').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();el('num2').focus()}};
 el('play').onsubmit=e=>{
  e.preventDefault();if(timer==null)return;if(Date.now()>=deadline)return finish();
- const v=mode==='target'?tokens:mode==='odd'?oddPick:ordered().map(x=>Number(x.value));
- const warn=s=>el('tip').textContent=s;
- if(q.goal&&expr16(q,v)===null)return warn('Перевір числа, знаки й дужки. На нуль ділити не можна.');
- if(q.options&&v.includes(null))return warn('Вибери число та правило.');
- if(mode==='elapsed'&&v[1]>59)return warn('У полі хвилин введи від 0 до 59.');
- if(mode==='sudoku'&&v.some(x=>x<1||x>q.n))return warn('Використовуй цифри від 1 до '+q.n+'.');
- const ok=judge16(q,v);
- answers.push({i:question,v,ok});if(ok)correct++;
+ const v=[Number(el('num1').value),Number(el('num2').value)];
+ if(!v.every(x=>x>0&&Number.isInteger(x)&&x<=9999)){el('tip').textContent='Введи два додатні цілі числа.';return}
+ const ok=q.a.every((x,i)=>x===v[i]);answers.push({i:question,v,ok});if(ok)correct++;
  updateCounts();el('feedback').className=ok?'good':'bad';
- el('feedback').textContent=ok?'✓ Правильно!':('✗ '+(q.cells||q.rows||q.goal?q.why:'Правильна відповідь — '+fmt16(q,q.a)));
+ el('feedback').textContent=ok?'✓ Правильно!':'Правильна відповідь — '+q.a.join(', ')+'.';
  next();
 };
 function updateCounts() {
@@ -385,7 +253,7 @@ function tick() {
 byId('setup').onsubmit = event => {
   event.preventDefault();
   if (timer != null || !byId('student').value.trim()) return;
-  filter16=Number(el('variant').value);el('topic').textContent=meta[0];
+  filter16=Number(el('variant').value);el('topic').textContent=levels17[filter16];q=null;decks={};el('category').textContent='Продовж ряд двома числами';
   pool = [];
   answers = [];
   correct = 0;
@@ -419,8 +287,8 @@ function finish() {
   const list = byId('mistakes');
   list.replaceChildren();
   for(const {i,v} of mistakes){
-    const t=task16(mode,i),item=document.createElement('li');
-    for(const [tag,text] of [['strong',t.text],['span','Твоя відповідь — '+fmt16(t,v)],['div',t.cells||t.rows||t.goal?t.why:'Правильно — '+fmt16(t,t.a)+'. '+t.why]]){
+    const t=series17_(i),item=document.createElement('li');
+    for(const [tag,text] of [['strong',t.text],['span','Твоя відповідь — '+v.join(', ')],['div','Правильно — '+t.a.join(', ')+'. '+t.why]]){
       const node=document.createElement(tag);node.textContent=text;item.append(node);
     }
     list.append(item);
@@ -479,7 +347,7 @@ let sending = false;
 
 function queueResult(name, group, rows) {
   const info = attempt || {id:crypto.randomUUID(), exits:0};
-  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: mode,  practiceAnswers: rows});
+  pending = JSON.stringify({id:info.id, exits:info.exits, phase:'finish', name, group, trainer: mode,  level17:filter16, practiceAnswers: rows});
   return sendResult();
 }
 
@@ -534,7 +402,7 @@ if (new URLSearchParams(location.search).get('check') === '1') {
     el('summary').textContent='ТЕСТ-patterns · 3 відповіді';
     el('finalRight').textContent=3;el('finalWrong').textContent=0;
     el('again').textContent='До тренування';
-    return queueResult('ТЕСТ-patterns','5-А',[0,1,2].map(i=>[i,task16(mode,i).a]));
+    return queueResult('ТЕСТ-patterns','5-А',[480,564,720].map(i=>[i,series17_(i).a]));
   };
 }
 </script></body></html>

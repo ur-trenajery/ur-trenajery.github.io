@@ -98,7 +98,7 @@ li span{display:block;color:#99501e}
 </section>
 <section id="intro">
 <h2>Тренування на 5 хвилин</h2>
-<p>Вибери зайве число та правило, яке підходить усім чотирьом іншим числам.</p><div id="quick">2, 4, 7, 8, 10. Зайве 7, решта парні.</div><form id="setup" autocomplete="off"><input type="hidden" id="variant" value="-1"><label for="student">Ім’я або код учня</label>
+<p>Вибери одне зайве число й натисни «Перевірити».</p><div id="quick">2, 4, 7, 8, 10. Зайве число — 7.</div><form id="setup" autocomplete="off"><input type="hidden" id="variant" value="-1"><label for="student">Ім’я або код учня</label>
 <input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
 <label for="group">Клас (за бажанням)</label>
 <input id="group" maxlength="12" placeholder="Наприклад, 5-А">
@@ -239,7 +239,8 @@ function task16(mode,id){
   let rest=shuffle(all.filter(test)).slice(0,4),bad=shuffle(all.filter(x=>!test(x)))[0];
   let options=shuffle(tests.filter(([name,f])=>name!==rule&&[...rest,bad].filter(f).length!==4)).slice(0,2);
   q.options=shuffle([rule,...options.map(x=>x[0])]);q.values=shuffle([...rest,bad]);
-  q.text=q.values.join(', ');q.a=[bad,q.options.indexOf(rule)];q.why='Решта чисел — '+rule.toLowerCase()+'.';q.label='Яке число зайве?';
+  q.text=q.values.join(', ');q.a=[bad];q.why='';
+  q.ambiguous=tests.some(([,test])=>q.values.filter(test).length===4&&test(bad));q.label='Яке число зайве?';
  }else if(mode==='chains'){
   let x=2+rnd(18);q.start=x;q.steps=[];
   for(let op of [...shuffle(range(4)),rnd(4)]){
@@ -271,7 +272,7 @@ function judge16(q,v){
 }
 function fmt16(q,v){
  if(q.goal)return v.join(' ');
- if(q.options)return v[0]+' ('+q.options[v[1]]+')';
+ if(q.options)return String(v[0]);
  if(q.text.includes('год'))return v[0]+' год '+v[1]+' хв';
  return v.join(' · ')+(q.unit?' '+q.unit:'');
 }
@@ -283,7 +284,7 @@ function makePool(){
  const ids=[],seen=new Set();
  for(let i=0;i<480;i++)if(filter16<0||i%meta[2].length===filter16)ids.push(i);
  for(let j=ids.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[ids[k],ids[j]]=[ids[j],ids[k]]}
- return ids.filter(i=>{const text=task16(mode,i).text;if(seen.has(text))return false;seen.add(text);return true});
+ return ids.filter(i=>{const z=task16(mode,i);if(z.ambiguous)return false;const text=z.text;if(seen.has(text))return false;seen.add(text);return true});
 }
 function diagram(q){
  const [a,b,c]=q.sides,t=q.kind===1,s=q.kind===2||q.kind===3;
@@ -332,7 +333,7 @@ function render(){
   desc='Отримай '+q.goal;
   html='<div id="expression" aria-live="polite">Склади вираз</div><div class="keys">'+q.nums.map(x=>btn(x,x)).join('')+'</div><div class="keys ops">'+[...ops16,'(',')'].map(x=>btn(x,x)).join('')+'</div><div class="keys">'+btn('↶ Назад','undo')+btn('Очистити','clear')+'</div><small>Кожне число можна взяти один раз. Можна використати частину чисел.</small>';
  }
- if(mode==='odd')html='<div class="keys">'+q.values.map(v=>btn(v,v)).join('')+'</div><p>Що об’єднує решту чисел?</p><div class="reasons">'+q.options.map((v,i)=>btn(v,'r'+i)).join('')+'</div>';
+ html='<div class="keys">'+q.values.map(v=>btn(v,v)).join('')+'</div>';
  board.innerHTML=html;el('category').textContent=desc;el('tip').textContent='';
  const inputs=ordered();
  inputs.forEach((x,i)=>{x.tabIndex=0;x.onkeydown=e=>{if(e.key==='Enter'&&i+1<inputs.length){e.preventDefault();inputs[i+1].focus()}};x.oninput=()=>{if(mode==='sudoku'&&x.value&&inputs[i+1])inputs[i+1].focus()}});
@@ -340,27 +341,22 @@ function render(){
 }
 function ordered(){return Array.from(board.querySelectorAll('input')).sort((a,b)=>(+a.dataset.order||0)-(+b.dataset.order||0))}
 board.onclick=e=>{
- const x=e.target.dataset.action;if(!x)return;
- if(mode==='target'){
-  if(x==='undo')tokens.pop();else if(x==='clear')tokens=[];else if(tokens.length<21)tokens.push(/^\d+$/.test(x)?Number(x):x);
-  el('expression').textContent=tokens.join(' ')||'Склади вираз';
-  board.querySelectorAll('button').forEach(b=>b.disabled=tokens.includes(Number(b.dataset.action)));
- }else if(mode==='odd'){
-  oddPick[x.startsWith('r')?1:0]=Number(x.replace('r',''));
-  board.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String([String(oddPick[0]),'r'+oddPick[1]].includes(b.dataset.action))));
- }
+ const x=e.target.dataset.action;
+ if(!x)return;
+ oddPick=[Number(x)];
+ board.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.action===x)));
  el('tip').textContent='';
 };
 function next(){
  if(!pool.length){pool=makePool();if(question===pool.at(-1))pool.reverse()}
- question=pool.pop();q=task16(mode,question);tokens=[];oddPick=[null,null];render();
+ question=pool.pop();q=task16(mode,question);tokens=[];oddPick=[null];render();
 }
 el('play').onsubmit=e=>{
  e.preventDefault();if(timer==null)return;if(Date.now()>=deadline)return finish();
  const v=mode==='target'?tokens:mode==='odd'?oddPick:ordered().map(x=>Number(x.value));
  const warn=s=>el('tip').textContent=s;
  if(q.goal&&expr16(q,v)===null)return warn('Перевір числа, знаки й дужки. На нуль ділити не можна.');
- if(q.options&&v.includes(null))return warn('Вибери число та правило.');
+ if(q.options&&v.includes(null))return warn('Вибери одне число.');
  if(mode==='elapsed'&&v[1]>59)return warn('У полі хвилин введи від 0 до 59.');
  if(mode==='sudoku'&&v.some(x=>x<1||x>q.n))return warn('Використовуй цифри від 1 до '+q.n+'.');
  const ok=judge16(q,v);
@@ -534,7 +530,7 @@ if (new URLSearchParams(location.search).get('check') === '1') {
     el('summary').textContent='ТЕСТ-odd · 3 відповіді';
     el('finalRight').textContent=3;el('finalWrong').textContent=0;
     el('again').textContent='До тренування';
-    return queueResult('ТЕСТ-odd','5-А',[0,1,2].map(i=>[i,task16(mode,i).a]));
+    return queueResult('ТЕСТ-odd','5-А',(filter16=-1,makePool().slice(0,3)).map(i=>[i,task16(mode,i).a]));
   };
 }
 </script></body></html>

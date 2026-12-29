@@ -98,7 +98,7 @@ li span{display:block;color:#99501e}
 </section>
 <section id="intro">
 <h2>Тренування на 5 хвилин</h2>
-<p>Заповни порожні клітинки. Перевір суму кожного рядка, стовпця й обох діагоналей.</p><div id="quick">Стеж за вказаною сумою та набором чисел.</div><form id="setup" autocomplete="off"><label for="variant">Режим</label><select id="variant"><option value="-1">Усі варіанти</option><option value="0">3×3</option><option value="1">4×4</option></select><label for="student">Ім’я або код учня</label>
+<p>Заповни порожні клітинки. Перевір суму кожного рядка, стовпця й обох діагоналей.</p><div id="quick">3×3 — сума 15. 4×4 — сума 34.</div><form id="setup" autocomplete="off"><label for="variant">Режим</label><select id="variant"><option value="-1">Обидва розміри</option><option value="0">3×3</option><option value="1">4×4</option></select><label for="student">Ім’я або код учня</label>
 <input id="student" required maxlength="40" pattern=".*\S.*" placeholder="Наприклад, Марійка">
 <label for="group">Клас (за бажанням)</label>
 <input id="group" maxlength="12" placeholder="Наприклад, 5-А">
@@ -283,7 +283,9 @@ function makePool(){
  const ids=[],seen=new Set();
  for(let i=0;i<480;i++)if(filter16<0||i%meta[2].length===filter16)ids.push(i);
  for(let j=ids.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[ids[k],ids[j]]=[ids[j],ids[k]]}
- return ids.filter(i=>{const text=task16(mode,i).text;if(seen.has(text))return false;seen.add(text);return true});
+ return ids.filter(i=>{const t=task16(mode,i);
+  if(Math.min(...t.cells)!==1||Math.max(...t.cells)!==t.n*t.n)return false;
+  const text=t.text;if(seen.has(text))return false;seen.add(text);return true});
 }
 function diagram(q){
  const [a,b,c]=q.sides,t=q.kind===1,s=q.kind===2||q.kind===3;
@@ -323,7 +325,7 @@ function render(){
  }
  if(q.cells){
   const n=q.n,w=n/2;
-  html='<p>'+q.rule+'</p><div class="grid" style="--n:'+n+'">'+q.cells.map((v,i)=>{
+  html='<p>'+q.rule+'</p><p style="color:#285caa;font-weight:bold">Впиши числа '+q.a.slice().sort((a,b)=>a-b).join(', ')+'</p><div class="grid" style="--n:'+n+'">'+q.cells.map((v,i)=>{
    let style=mode==='sudoku'?'border-left:'+(i%n===w?3:1)+'px solid '+(i%n===w?'#2d4380':'#bdd0ed')+';border-top:'+(Math.floor(i/n)%2===0&&i>=n?3:1)+'px solid '+(Math.floor(i/n)%2===0&&i>=n?'#2d4380':'#bdd0ed'):'';
    return '<div style="'+style+'">'+(q.holes.includes(i)?field('Ряд '+(1+Math.floor(i/n))+', стовпець '+(1+i%n),mode==='sudoku'?1:2):v)+'</div>';
   }).join('')+'</div>';
@@ -333,6 +335,7 @@ function render(){
   html='<div id="expression" aria-live="polite">Склади вираз</div><div class="keys">'+q.nums.map(x=>btn(x,x)).join('')+'</div><div class="keys ops">'+[...ops16,'(',')'].map(x=>btn(x,x)).join('')+'</div><div class="keys">'+btn('↶ Назад','undo')+btn('Очистити','clear')+'</div><small>Кожне число можна взяти один раз. Можна використати частину чисел.</small>';
  }
  if(mode==='odd')html='<div class="keys">'+q.values.map(v=>btn(v,v)).join('')+'</div><p>Що об’єднує решту чисел?</p><div class="reasons">'+q.options.map((v,i)=>btn(v,'r'+i)).join('')+'</div>';
+ html+='<small>Почни з рядка або стовпця, де бракує одного числа.</small>';
  board.innerHTML=html;el('category').textContent=desc;el('tip').textContent='';
  const inputs=ordered();
  inputs.forEach((x,i)=>{x.tabIndex=0;x.onkeydown=e=>{if(e.key==='Enter'&&i+1<inputs.length){e.preventDefault();inputs[i+1].focus()}};x.oninput=()=>{if(mode==='sudoku'&&x.value&&inputs[i+1])inputs[i+1].focus()}});
@@ -534,7 +537,7 @@ if (new URLSearchParams(location.search).get('check') === '1') {
     el('summary').textContent='ТЕСТ-magic · 3 відповіді';
     el('finalRight').textContent=3;el('finalWrong').textContent=0;
     el('again').textContent='До тренування';
-    return queueResult('ТЕСТ-magic','5-А',[0,1,2].map(i=>[i,task16(mode,i).a]));
+    return queueResult('ТЕСТ-magic','5-А',(filter16=-1,makePool().slice(0,3)).map(i=>[i,task16(mode,i).a]));
   };
 }
 </script></body></html>
